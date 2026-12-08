@@ -2,23 +2,47 @@
 
 namespace App\Services\WordPress;
 
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 use UnexpectedValueException;
 
+
 class WordPressClient
 {
+    /**
+     * Build a WordPress HTTP request with optional Basic Auth.
+     */
+    private function http(): PendingRequest
+    {
+        $request = Http::acceptJson()
+            ->connectTimeout(3)
+            ->timeout(10);
+
+        $username = (string) config('services.wordpress.basic_auth_username');
+        $password = (string) config('services.wordpress.basic_auth_password');
+
+        if ($username !== '' || $password !== '') {
+            if ($username === '' || $password === '') {
+                throw new RuntimeException(
+                    'WordPress Basic Auth configuration is incomplete.'
+                );
+            }
+
+            $request->withBasicAuth($username, $password);
+            $request->withoutRedirecting();
+        }
+
+        return $request;
+    }
     /**
      * Retrieve a single product from WordPress.
      */
     public function getProduct(int $id): array
     {
         $baseUrl = $this->getBaseUrl();
-
-        $response = Http::acceptJson()
-            ->connectTimeout(3)
-            ->timeout(10)
+        $response = $this->http()
             ->get(
                 "{$baseUrl}/wp-json/wp/v2/ca_product/{$id}",
                 ['_embed' => '1']
@@ -43,10 +67,8 @@ class WordPressClient
     {
         $baseUrl = $this->getBaseUrl();
 
-        $response = Http::acceptJson()
-            ->connectTimeout(3)
-            ->timeout(10)
-            ->get(
+            $response = $this->http()
+                ->get(
                 "{$baseUrl}/wp-json/wp/v2/ca_product",
                 [
                     '_embed' => '1',
@@ -108,10 +130,8 @@ class WordPressClient
             }
         }
 
-        $response = Http::acceptJson()
-            ->connectTimeout(3)
-            ->timeout(10)
-            ->get(
+            $response = $this->http()
+                ->get(
                 "{$baseUrl}/wp-json/wp/v2/ca_product",
                 $query
             )
@@ -183,14 +203,12 @@ class WordPressClient
         $filters = [];
 
         foreach ($taxonomies as $key => $taxonomy) {
-            $response = Http::acceptJson()
-                ->connectTimeout(3)
-                ->timeout(10)
+            $response = $this->http()
                 ->get(
-                    "{$baseUrl}/wp-json/wp/v2/{$taxonomy}",
-                    ['per_page' => 100]
-                )
-                ->throw();
+                "{$baseUrl}/wp-json/wp/v2/{$taxonomy}",
+                ['per_page' => 100]
+            )
+            ->throw();
 
             $terms = $response->json();
 

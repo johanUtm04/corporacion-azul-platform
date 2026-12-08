@@ -1,7 +1,7 @@
-<?php
 
 namespace App\Services;
 
+<?php
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -16,16 +16,19 @@ class WordPressContactClient
             throw new RuntimeException(
                 'WordPress Contact Bridge is not configured.'
             );
-        }
+            }
+        
+// $response = Http::acceptJson()
+// ->connectTimeout(3)
+// ->timeout(20)
+// ->withoutRedirecting();
 
-        $response = Http::acceptJson()
-            ->withToken($token)
-            ->connectTimeout(3)
-            ->timeout(20)
-            ->post($url, $data);
 
-        $response->throw();
-
-        return $response->json() ?? [];
-    }
-}
+            $username = (string) config('services.wordpress.basic_auth_username')
+            
+            $response->throw();
+            
+            return $response->json() ?? [];
+            }
+            }
+        
