@@ -353,4 +353,47 @@ class WordPressProductTest extends TestCase
                 'Product filters are temporarily unavailable.'
             );
     }
+
+    public function test_it_decodes_html_entities(): void
+    {
+        Http::fake([
+            'http://wordpress.test/*' => Http::response([
+                'id' => 10,
+                'title' => ['rendered' => 'Cemento &amp; Mortero'],
+                'slug' => 'cemento-mortero',
+                '_embedded' => [
+                    'wp:term' => [
+                        [
+                            ['taxonomy' => 'ca_brand', 'name' => 'Construcci&oacute;n'],
+                            ['taxonomy' => 'ca_product_category', 'name' => 'Cement &amp; Lime'],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $this->getJson('/api/v1/products/10')
+            ->assertOk()
+            ->assertJsonPath('name', 'Cemento & Mortero')
+            ->assertJsonPath('brand', 'Construcción')
+            ->assertJsonPath('categories.0', 'Cement & Lime');
+    }
+
+    public function test_it_decodes_filter_names(): void
+    {
+        Http::fake([
+            'http://wordpress.test/*' => Http::response([
+                [
+                    'id' => 1,
+                    'name' => 'Cement &amp; Lime',
+                    'slug' => 'cement-lime',
+                ],
+            ], 200),
+        ]);
+
+        $this->getJson('/api/v1/product-filters')
+            ->assertOk()
+            ->assertJsonPath('brands.0.name', 'Cement & Lime')
+            ->assertJsonPath('categories.0.name', 'Cement & Lime');
+    }
 }

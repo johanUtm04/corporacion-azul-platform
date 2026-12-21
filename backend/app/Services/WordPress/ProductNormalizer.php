@@ -12,21 +12,26 @@ class ProductNormalizer
         foreach ($product['_embedded']['wp:term'] ?? [] as $terms) {
             foreach ($terms as $term) {
                 if (($term['taxonomy'] ?? '') === 'ca_brand') {
-                    $brand = $term['name'];
+                    $brand = $this->decode($term['name']);
                 }
 
                 if (($term['taxonomy'] ?? '') === 'ca_product_category') {
-                    $categories[] = $term['name'];
+                    $categories[] = $this->decode($term['name']);
                 }
             }
         }
 
         return [
             'id' => $product['id'],
-            'name' => $product['title']['rendered'],
+            'name' => $this->decode($product['title']['rendered']),
             'slug' => $product['slug'],
             'brand' => $brand,
             'categories' => $categories,
         ];
+    }
+
+    private function decode(string $value): string
+    {
+        return html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
 }
