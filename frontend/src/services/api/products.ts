@@ -4,6 +4,11 @@ import type {
 } from '../../types/product'
 import { fetchApiJson} from './fetchApiJson'
 
+import {
+  productListResponseSchema,
+  productFiltersResponseSchema,
+} from './productSchemas'
+
 interface ProductFilters {
   page?: number
   per_page?: number
@@ -29,7 +34,7 @@ export async function getProducts(
     }
   })
 
-  return fetchApiJson<ProductListResponse>(url)
+  return fetchApiJson(url, productListResponseSchema)
 }
 
 export async function getProductFilters(): Promise<ProductFiltersResponse> {
@@ -41,5 +46,5 @@ export async function getProductFilters(): Promise<ProductFiltersResponse> {
 
   const url = new URL('/api/v1/product-filters', baseUrl)
 
-  return fetchApiJson<ProductFiltersResponse>(url)
+  return fetchApiJson(url, productFiltersResponseSchema)
 }

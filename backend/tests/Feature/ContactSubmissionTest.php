@@ -190,4 +190,71 @@ class ContactSubmissionTest extends TestCase
 
         Http::assertNothingSent();
     }
+
+    public function test_malformed_wordpress_response_returns_502(): void
+    {
+        config()->set('services.wordpress_contact', [
+            'url' => 'https://wordpress.test/api/contact',
+            'token' => 'fake-test-token',
+        ]);
+
+        Http::preventStrayRequests();
+
+        Http::fake([
+            'https://wordpress.test/api/contact' =>
+                Http::response('"invalid-response"', 200, [
+                    'Content-Type' => 'application/json',
+                ]),
+        ]);
+
+        $this->postJson('/api/v1/contact', [
+            'first_name' => 'Laravel',
+            'last_name' => 'Test',
+            'email' => 'test@example.com',
+            'phone' => '4431234567',
+            'state' => 'Michoacán',
+            'subject' => 'Solicitar cotización',
+            'message' => 'Testing malformed response.',
+            'privacy_accepted' => true,
+        ])->assertStatus(502)
+        ->assertJsonPath(
+            'message',
+            'Contact submission was not confirmed.'
+        );
+
+        Http::assertSentCount(1);
+    }
+
+    public function test_unconfirmed_submission_returns_502(): void
+    {
+        config()->set('services.wordpress_contact', [
+            'url' => 'https://wordpress.test/api/contact',
+            'token' => 'fake-test-token',
+        ]);
+
+        Http::preventStrayRequests();
+
+        Http::fake([
+            'https://wordpress.test/api/contact' =>
+                Http::response(['success' => false], 200),
+        ]);
+
+        $this->postJson('/api/v1/contact', [
+            'first_name' => 'Laravel',
+            'last_name' => 'Test',
+            'email' => 'test@example.com',
+            'phone' => '4431234567',
+            'state' => 'Michoacán',
+            'subject' => 'Solicitar cotización',
+            'message' => 'Testing unconfirmed submission.',
+            'privacy_accepted' => true,
+        ])->assertStatus(502)
+        ->assertJsonPath(
+            'message',
+            'Contact submission was not confirmed.'
+        );
+
+        Http::assertSentCount(1);
+    }
+
 }

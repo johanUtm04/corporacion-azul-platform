@@ -1,4 +1,7 @@
-export async function fetchApiJson<T>(url: URL): Promise<T> {
+export async function fetchApiJson<T>(
+  url: URL,
+  schema: { parse: (data: unknown) => T }
+): Promise<T> {
   let response: Response
 
   try {
@@ -32,7 +35,7 @@ export async function fetchApiJson<T>(url: URL): Promise<T> {
   }
 
   try {
-    return (await response.json()) as T
+    return schema.parse(await response.json())
   } catch {
     throw new Error(
       'El servidor devolvió una respuesta no válida.'

@@ -86,6 +86,14 @@ class WordPressClient
             );
         }
 
+        foreach ($products as $product) {
+            if (!is_array($product) || array_is_list($product)) {
+                throw new UnexpectedValueException(
+                    'Invalid WordPress product collection entry.'
+                );
+            }
+        }
+
         return $products;
     }
 
@@ -143,6 +151,14 @@ class WordPressClient
             throw new UnexpectedValueException(
                 'Invalid WordPress product collection.'
             );
+        }
+
+        foreach ($products as $product) {
+            if (!is_array($product) || array_is_list($product)) {
+                throw new UnexpectedValueException(
+                    'Invalid WordPress product collection entry.'
+                );
+            }
         }
 
         $total = $response->header('X-WP-Total');
@@ -219,10 +235,12 @@ class WordPressClient
             }
 
             $filters[$key] = array_map(
-                function (array $term) use ($key): array {
+                function (mixed $term) use ($key): array {
                     if (
+                        !is_array($term) ||
                         !isset($term['id'], $term['name'], $term['slug']) ||
                         !is_int($term['id']) ||
+                        $term['id'] <= 0 ||
                         !is_string($term['name']) ||
                         !is_string($term['slug'])
                     ) {
