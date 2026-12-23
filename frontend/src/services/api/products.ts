@@ -18,7 +18,8 @@ interface ProductFilters {
 }
 
 export async function getProducts(
-  filters: ProductFilters = {}
+  filters: ProductFilters = {},
+  signal?: AbortSignal
 ): Promise<ProductListResponse> {
   const baseUrl = import.meta.env.VITE_API_BASE_URL
 
@@ -34,10 +35,10 @@ export async function getProducts(
     }
   })
 
-  return fetchApiJson(url, productListResponseSchema)
+  return fetchApiJson(url, productListResponseSchema, signal)
 }
 
-export async function getProductFilters(): Promise<ProductFiltersResponse> {
+export async function getProductFilters(signal?: AbortSignal): Promise<ProductFiltersResponse> {
   const baseUrl = import.meta.env.VITE_API_BASE_URL
 
   if (!baseUrl) {
@@ -46,5 +47,5 @@ export async function getProductFilters(): Promise<ProductFiltersResponse> {
 
   const url = new URL('/api/v1/product-filters', baseUrl)
 
-  return fetchApiJson(url, productFiltersResponseSchema)
+  return fetchApiJson(url, productFiltersResponseSchema, signal)
 }

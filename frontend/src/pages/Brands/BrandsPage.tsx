@@ -12,29 +12,29 @@ export default function BrandsPage() {
   const [retryKey, setRetryKey] = useState(0)
 
   useEffect(() => {
-    let active = true
+    const controller = new AbortController()
 
-    getProductFilters()
+    getProductFilters(controller.signal)
       .then((response) => {
-        if (active) {
+        if (!controller.signal.aborted) {
           setBrands(response.brands)
         }
       })
       .catch(() => {
-        if (active) {
+        if (!controller.signal.aborted) {
           setError('No pudimos cargar las marcas.')
         }
       })
       .finally(() => {
-        if (active) {
+        if (!controller.signal.aborted) {
           setLoading(false)
         }
       })
 
     return () => {
-      active = false
+      controller.abort()
     }
-  },  [retryKey])
+  }, [retryKey])
 
   function handleRetry() {
     setLoading(true)

@@ -47,62 +47,65 @@ export default function ProductsPage() {
   const [productsRetryKey, setProductsRetryKey] = useState(0)
   const [filtersRetryKey, setFiltersRetryKey] = useState(0)
 
-  // Load brand and category options
-  useEffect(() => {
-    let active = true
+// Load brand and category options
+useEffect(() => {
+  const controller = new AbortController()
 
-    getProductFilters()
-      .then((result) => {
-        if (active) setFilterOptions(result)
-      })
-      .catch(() => {
-        if (active) {
-          setFiltersError('No pudimos cargar los filtros.')
-        }
-      })
-      .finally(() => {
-        if (active) setFiltersLoading(false)
-      })
-
-    return () => {
-      active = false
-    }
-  }, [filtersRetryKey])
-
-  // Load products whenever search, filters, or page changes
-  useEffect(() => {
-    let active = true
-
-    getProducts({
-      page,
-      per_page: 12,
-      search: search || undefined,
-      brand: selectedBrand ?? undefined,
-      category: selectedCategory ?? undefined,
+  getProductFilters(controller.signal)
+    .then((result) => {
+      if (!controller.signal.aborted) {
+        setFilterOptions(result)
+      }
     })
-      .then((result) => {
-        if (active) {
-          setCatalog(result)
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setError('No pudimos cargar los productos.')
-        }
-      })
-      .finally(() => {
-        if (active) {
-          setLoading(false)
-        }
-      })
+    .catch(() => {
+      if (!controller.signal.aborted) {
+        setFiltersError('No pudimos cargar los filtros.')
+      }
+    })
+    .finally(() => {
+      if (!controller.signal.aborted) {
+        setFiltersLoading(false)
+      }
+    })
 
-    // Ignore outdated requests
-    return () => {
-      active = false
-    }
-  }, [page, search, selectedBrand, selectedCategory, productsRetryKey])
+  return () => {
+    controller.abort()
+  }
+}, [filtersRetryKey])
 
-  // Keep previous results while requesting new ones
+// Load products whenever search, filters, or page changes
+useEffect(() => {
+  const controller = new AbortController()
+
+  getProducts({
+    page,
+    per_page: 12,
+    search: search || undefined,
+    brand: selectedBrand ?? undefined,
+    category: selectedCategory ?? undefined,
+  }, controller.signal)
+    .then((result) => {
+      if (!controller.signal.aborted) {
+        setCatalog(result)
+      }
+    })
+    .catch(() => {
+      if (!controller.signal.aborted) {
+        setError('No pudimos cargar los productos.')
+      }
+    })
+    .finally(() => {
+      if (!controller.signal.aborted) {
+        setLoading(false)
+      }
+    })
+
+  return () => {
+    controller.abort()
+  }
+}, [page, search, selectedBrand, selectedCategory, productsRetryKey])
+
+// Keep previous results while requesting new ones
   function prepareNewRequest() {
     setLoading(true)
     setError(null)
