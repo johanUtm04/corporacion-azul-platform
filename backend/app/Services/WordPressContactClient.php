@@ -47,7 +47,7 @@ class WordPressContactClient
 
         $result = $response->json();
 
-        if (!is_array($result) || array_is_list($result)) {
+        if (! is_array($result) || array_is_list($result)) {
             return [];
         }
 

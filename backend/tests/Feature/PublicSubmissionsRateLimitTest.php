@@ -1,10 +1,8 @@
 <?php
 
 namespace Tests\Feature;
-use Illuminate\Support\Facades\Route;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class PublicSubmissionsRateLimitTest extends TestCase
@@ -29,7 +27,6 @@ class PublicSubmissionsRateLimitTest extends TestCase
             ->assertHeader('Retry-After');
     }
 
-    
     public function test_different_ips_have_independent_limits(): void
     {
         Route::middleware(['api', 'throttle:public-submissions'])
@@ -57,5 +54,4 @@ class PublicSubmissionsRateLimitTest extends TestCase
         $this->postJson('/api/__rate-limit-ip-test')
             ->assertStatus(429);
     }
-
 }

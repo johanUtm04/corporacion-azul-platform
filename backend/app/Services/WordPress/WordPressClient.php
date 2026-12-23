@@ -8,7 +8,6 @@ use InvalidArgumentException;
 use RuntimeException;
 use UnexpectedValueException;
 
-
 class WordPressClient
 {
     /**
@@ -36,6 +35,7 @@ class WordPressClient
 
         return $request;
     }
+
     /**
      * Retrieve a single product from WordPress.
      */
@@ -51,7 +51,7 @@ class WordPressClient
 
         $product = $response->json();
 
-        if (!is_array($product) || array_is_list($product)) {
+        if (! is_array($product) || array_is_list($product)) {
             throw new UnexpectedValueException(
                 'Invalid WordPress product response.'
             );
@@ -67,8 +67,8 @@ class WordPressClient
     {
         $baseUrl = $this->getBaseUrl();
 
-            $response = $this->http()
-                ->get(
+        $response = $this->http()
+            ->get(
                 "{$baseUrl}/wp-json/wp/v2/ca_product",
                 [
                     '_embed' => '1',
@@ -80,14 +80,14 @@ class WordPressClient
 
         $products = $response->json();
 
-        if (!is_array($products) || !array_is_list($products)) {
+        if (! is_array($products) || ! array_is_list($products)) {
             throw new UnexpectedValueException(
                 'Invalid WordPress product collection.'
             );
         }
 
         foreach ($products as $product) {
-            if (!is_array($product) || array_is_list($product)) {
+            if (! is_array($product) || array_is_list($product)) {
                 throw new UnexpectedValueException(
                     'Invalid WordPress product collection entry.'
                 );
@@ -138,8 +138,8 @@ class WordPressClient
             }
         }
 
-            $response = $this->http()
-                ->get(
+        $response = $this->http()
+            ->get(
                 "{$baseUrl}/wp-json/wp/v2/ca_product",
                 $query
             )
@@ -147,14 +147,14 @@ class WordPressClient
 
         $products = $response->json();
 
-        if (!is_array($products) || !array_is_list($products)) {
+        if (! is_array($products) || ! array_is_list($products)) {
             throw new UnexpectedValueException(
                 'Invalid WordPress product collection.'
             );
         }
 
         foreach ($products as $product) {
-            if (!is_array($product) || array_is_list($product)) {
+            if (! is_array($product) || array_is_list($product)) {
                 throw new UnexpectedValueException(
                     'Invalid WordPress product collection entry.'
                 );
@@ -165,8 +165,8 @@ class WordPressClient
         $totalPages = $response->header('X-WP-TotalPages');
 
         if (
-            !ctype_digit((string) $total) ||
-            !ctype_digit((string) $totalPages)
+            ! ctype_digit((string) $total) ||
+            ! ctype_digit((string) $totalPages)
         ) {
             throw new UnexpectedValueException(
                 'Invalid WordPress pagination headers.'
@@ -206,7 +206,6 @@ class WordPressClient
     /**
      * Retrieve product filter options from WordPress.
      */
-
     public function getProductFilters(): array
     {
         $baseUrl = $this->getBaseUrl();
@@ -219,17 +218,17 @@ class WordPressClient
         $filters = [];
 
         foreach ($taxonomies as $key => $taxonomy) {
-        $terms = $this->getTaxonomyTerms($baseUrl, $taxonomy);
+            $terms = $this->getTaxonomyTerms($baseUrl, $taxonomy);
 
             $filters[$key] = array_map(
                 function (mixed $term) use ($key): array {
                     if (
-                        !is_array($term) ||
-                        !isset($term['id'], $term['name'], $term['slug']) ||
-                        !is_int($term['id']) ||
+                        ! is_array($term) ||
+                        ! isset($term['id'], $term['name'], $term['slug']) ||
+                        ! is_int($term['id']) ||
                         $term['id'] <= 0 ||
-                        !is_string($term['name']) ||
-                        !is_string($term['slug'])
+                        ! is_string($term['name']) ||
+                        ! is_string($term['slug'])
                     ) {
                         throw new UnexpectedValueException(
                             'Invalid WordPress taxonomy term.'
@@ -248,8 +247,8 @@ class WordPressClient
                         if (
                             $logoUrl !== null &&
                             (
-                                !is_string($logoUrl) ||
-                                !filter_var($logoUrl, FILTER_VALIDATE_URL)
+                                ! is_string($logoUrl) ||
+                                ! filter_var($logoUrl, FILTER_VALIDATE_URL)
                             )
                         ) {
                             throw new UnexpectedValueException(
@@ -293,7 +292,7 @@ class WordPressClient
 
             $pageTerms = $response->json();
 
-            if (!is_array($pageTerms) || !array_is_list($pageTerms)) {
+            if (! is_array($pageTerms) || ! array_is_list($pageTerms)) {
                 throw new UnexpectedValueException(
                     'Invalid WordPress taxonomy response.'
                 );
@@ -302,7 +301,7 @@ class WordPressClient
             $header = $response->header('X-WP-TotalPages');
 
             if (
-                !ctype_digit((string) $header) ||
+                ! ctype_digit((string) $header) ||
                 (int) $header > 20
             ) {
                 throw new UnexpectedValueException(

@@ -46,8 +46,7 @@ class WordPressAuthenticationTest extends TestCase
     public function test_staging_contact_uses_basic_auth_and_bridge_token(): void
     {
         Http::fake([
-            'https://wordpress.test/wp-json/ca/v1/contact' =>
-                Http::response(['success' => true, 'entry_id' => 1], 201),
+            'https://wordpress.test/wp-json/ca/v1/contact' => Http::response(['success' => true, 'entry_id' => 1], 201),
         ]);
 
         app(WordPressContactClient::class)->submit([
@@ -72,8 +71,7 @@ class WordPressAuthenticationTest extends TestCase
         ]);
 
         Http::fake([
-            'https://wordpress.test/wp-json/ca/v1/contact' =>
-                Http::response(['success' => true, 'entry_id' => 1], 201),
+            'https://wordpress.test/wp-json/ca/v1/contact' => Http::response(['success' => true, 'entry_id' => 1], 201),
         ]);
 
         app(WordPressContactClient::class)->submit([

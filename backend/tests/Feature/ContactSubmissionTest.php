@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -71,8 +72,7 @@ class ContactSubmissionTest extends TestCase
         Http::preventStrayRequests();
 
         Http::fake([
-            'https://wordpress.test/api/contact' =>
-                Http::response(['message' => 'Internal error'], 500),
+            'https://wordpress.test/api/contact' => Http::response(['message' => 'Internal error'], 500),
         ]);
 
         $response = $this->postJson('/api/v1/contact', [
@@ -105,7 +105,7 @@ class ContactSubmissionTest extends TestCase
         Http::preventStrayRequests();
 
         Http::fake(function () {
-            throw new \Illuminate\Http\Client\ConnectionException(
+            throw new ConnectionException(
                 'Simulated connection failure.'
             );
         });
@@ -201,10 +201,9 @@ class ContactSubmissionTest extends TestCase
         Http::preventStrayRequests();
 
         Http::fake([
-            'https://wordpress.test/api/contact' =>
-                Http::response('"invalid-response"', 200, [
-                    'Content-Type' => 'application/json',
-                ]),
+            'https://wordpress.test/api/contact' => Http::response('"invalid-response"', 200, [
+                'Content-Type' => 'application/json',
+            ]),
         ]);
 
         $this->postJson('/api/v1/contact', [
@@ -217,10 +216,10 @@ class ContactSubmissionTest extends TestCase
             'message' => 'Testing malformed response.',
             'privacy_accepted' => true,
         ])->assertStatus(502)
-        ->assertJsonPath(
-            'message',
-            'Contact submission was not confirmed.'
-        );
+            ->assertJsonPath(
+                'message',
+                'Contact submission was not confirmed.'
+            );
 
         Http::assertSentCount(1);
     }
@@ -235,8 +234,7 @@ class ContactSubmissionTest extends TestCase
         Http::preventStrayRequests();
 
         Http::fake([
-            'https://wordpress.test/api/contact' =>
-                Http::response(['success' => false], 200),
+            'https://wordpress.test/api/contact' => Http::response(['success' => false], 200),
         ]);
 
         $this->postJson('/api/v1/contact', [
@@ -249,12 +247,11 @@ class ContactSubmissionTest extends TestCase
             'message' => 'Testing unconfirmed submission.',
             'privacy_accepted' => true,
         ])->assertStatus(502)
-        ->assertJsonPath(
-            'message',
-            'Contact submission was not confirmed.'
-        );
+            ->assertJsonPath(
+                'message',
+                'Contact submission was not confirmed.'
+            );
 
         Http::assertSentCount(1);
     }
-
 }
