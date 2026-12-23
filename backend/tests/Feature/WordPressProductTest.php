@@ -304,7 +304,9 @@ class WordPressProductTest extends TestCase
                         'name' => 'Cruz Azul',
                         'slug' => 'cruz-azul',
                     ],
-                ], 200),
+                ], 200, [
+                    'X-WP-TotalPages' => '1',
+                ]),
 
             'http://wordpress.test/wp-json/wp/v2/ca_product_category*' =>
                 Http::response([
@@ -313,7 +315,9 @@ class WordPressProductTest extends TestCase
                         'name' => 'Cement and Lime',
                         'slug' => 'cement-and-lime',
                     ],
-                ], 200),
+                ], 200, [
+                    'X-WP-TotalPages' => '1',
+                ]),
         ]);
 
         $this->getJson('/api/v1/product-filters')
@@ -388,7 +392,9 @@ class WordPressProductTest extends TestCase
                     'name' => 'Cement &amp; Lime',
                     'slug' => 'cement-lime',
                 ],
-            ], 200),
+            ], 200, [
+                'X-WP-TotalPages' => '1',
+            ]),
         ]);
 
         $this->getJson('/api/v1/product-filters')
@@ -403,7 +409,9 @@ class WordPressProductTest extends TestCase
             'http://wordpress.test/*' => Http::response([
                 'id' => 10,
                 'slug' => 'cemento-cruz-azul',
-            ], 200),
+            ], 200, [
+                'X-WP-TotalPages' => '1',
+            ]),
         ]);
 
         $this->getJson('/api/v1/products/10')
@@ -474,7 +482,9 @@ class WordPressProductTest extends TestCase
 
         Http::fake([
             'https://wordpress.test/wp-json/wp/v2/ca_brand*' =>
-                Http::response(['invalid-term'], 200),
+                Http::response(['invalid-term'], 200, [
+                    'X-WP-TotalPages' => '1',
+                ]),
         ]);
 
         $this->getJson('/api/v1/product-filters')
@@ -485,5 +495,146 @@ class WordPressProductTest extends TestCase
             );
 
         Http::assertSentCount(1);
+    }
+    public function test_it_retrieves_multiple_taxonomy_pages(): void
+    {
+        config()->set(
+            'services.wordpress.base_url',
+            'https://wordpress.test'
+        );
+
+        Http::preventStrayRequests();
+
+        $brands = array_map(
+            fn (int $id): array => [
+                'id' => $id,
+                'name' => "Brand {$id}",
+                'slug' => "brand-{$id}",
+            ],
+            range(1, 101)
+        );
+
+        Http::fake([
+            'https://wordpress.test/wp-json/wp/v2/ca_brand*' =>
+                Http::sequence()
+                    ->push(array_slice($brands, 0, 100), 200, [
+                        'X-WP-Total' => '101',
+                        'X-WP-TotalPages' => '2',
+                    ])
+                    ->push(array_slice($brands, 100), 200, [
+                        'X-WP-Total' => '101',
+                        'X-WP-TotalPages' => '2',
+                    ]),
+
+            'https://wordpress.test/wp-json/wp/v2/ca_product_category*' =>
+                Http::response([], 200, [
+                    'X-WP-Total' => '0',
+                    'X-WP-TotalPages' => '0',
+                ]),
+        ]);
+
+        $this->getJson('/api/v1/product-filters')
+            ->assertOk()
+            ->assertJsonCount(101, 'brands')
+            ->assertJsonPath('brands.100.id', 101)
+            ->assertJsonCount(0, 'categories');
+
+        Http::assertSentCount(3);
+
+        Http::assertSent(function ($request) {
+            $url = parse_url($request->url());
+            parse_str($url['query'] ?? '', $query);
+
+            return str_ends_with($url['path'] ?? '', '/ca_brand')
+                && ($query['page'] ?? null) === '2';
+        });
+    }
+
+    public function test_it_rejects_missing_taxonomy_pagination_headers(): void
+    {
+        config()->set(
+            'services.wordpress.base_url',
+            'https://wordpress.test'
+        );
+
+        Http::preventStrayRequests();
+
+        Http::fake([
+            'https://wordpress.test/wp-json/wp/v2/ca_brand*' =>
+                Http::response([], 200),
+        ]);
+
+        $this->getJson('/api/v1/product-filters')
+            ->assertStatus(502)
+            ->assertJsonPath(
+                'message',
+                'Invalid product filter data received.'
+            );
+
+        Http::assertSentCount(1);
+    }
+
+    public function test_it_rejects_excessive_taxonomy_pages(): void
+    {
+        config()->set(
+            'services.wordpress.base_url',
+            'https://wordpress.test'
+        );
+
+        Http::preventStrayRequests();
+
+        Http::fake([
+            'https://wordpress.test/wp-json/wp/v2/ca_brand*' =>
+                Http::response([], 200, [
+                    'X-WP-TotalPages' => '21',
+                ]),
+        ]);
+
+        $this->getJson('/api/v1/product-filters')
+            ->assertStatus(502)
+            ->assertJsonPath(
+                'message',
+                'Invalid product filter data received.'
+            );
+
+        Http::assertSentCount(1);
+    }
+
+    public function test_it_handles_taxonomy_second_page_failure(): void
+    {
+        config()->set(
+            'services.wordpress.base_url',
+            'https://wordpress.test'
+        );
+
+        Http::preventStrayRequests();
+
+        $brands = array_map(
+            fn (int $id): array => [
+                'id' => $id,
+                'name' => "Brand {$id}",
+                'slug' => "brand-{$id}",
+            ],
+            range(1, 100)
+        );
+
+        Http::fake([
+            'https://wordpress.test/wp-json/wp/v2/ca_brand*' =>
+                Http::sequence()
+                    ->push($brands, 200, [
+                        'X-WP-TotalPages' => '2',
+                    ])
+                    ->push(['message' => 'Server error'], 500),
+        ]);
+
+        $this->getJson('/api/v1/product-filters')
+            ->assertStatus(502)
+            ->assertJsonPath(
+                'message',
+                'Product filters are temporarily unavailable.'
+            )
+            ->assertJsonMissingPath('brands');
+
+        Http::assertSentCount(2);
     }
 }

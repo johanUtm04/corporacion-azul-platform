@@ -219,20 +219,7 @@ class WordPressClient
         $filters = [];
 
         foreach ($taxonomies as $key => $taxonomy) {
-            $response = $this->http()
-                ->get(
-                "{$baseUrl}/wp-json/wp/v2/{$taxonomy}",
-                ['per_page' => 100]
-            )
-            ->throw();
-
-            $terms = $response->json();
-
-            if (!is_array($terms) || !array_is_list($terms)) {
-                throw new UnexpectedValueException(
-                    'Invalid WordPress taxonomy response.'
-                );
-            }
+        $terms = $this->getTaxonomyTerms($baseUrl, $taxonomy);
 
             $filters[$key] = array_map(
                 function (mixed $term) use ($key): array {
@@ -280,5 +267,71 @@ class WordPressClient
         }
 
         return $filters;
+    }
+
+    /**
+     * Retrieve all pages of a WordPress taxonomy.
+     */
+    private function getTaxonomyTerms(
+        string $baseUrl,
+        string $taxonomy
+    ): array {
+        $terms = [];
+        $page = 1;
+        $totalPages = 1;
+
+        do {
+            $response = $this->http()
+                ->get(
+                    "{$baseUrl}/wp-json/wp/v2/{$taxonomy}",
+                    [
+                        'per_page' => 100,
+                        'page' => $page,
+                    ]
+                )
+                ->throw();
+
+            $pageTerms = $response->json();
+
+            if (!is_array($pageTerms) || !array_is_list($pageTerms)) {
+                throw new UnexpectedValueException(
+                    'Invalid WordPress taxonomy response.'
+                );
+            }
+
+            $header = $response->header('X-WP-TotalPages');
+
+            if (
+                !ctype_digit((string) $header) ||
+                (int) $header > 20
+            ) {
+                throw new UnexpectedValueException(
+                    'Invalid WordPress taxonomy pagination headers.'
+                );
+            }
+
+            $reportedPages = (int) $header;
+
+            if ($page === 1) {
+                $totalPages = $reportedPages;
+            } elseif ($reportedPages !== $totalPages) {
+                throw new UnexpectedValueException(
+                    'Inconsistent WordPress taxonomy pagination.'
+                );
+            }
+
+            if ($totalPages === 0 && $pageTerms !== []) {
+                throw new UnexpectedValueException(
+                    'Inconsistent WordPress taxonomy pagination.'
+                );
+            }
+
+            $terms = array_merge($terms, $pageTerms);
+
+            $page++;
+
+        } while ($page <= $totalPages);
+
+        return $terms;
     }
 }
