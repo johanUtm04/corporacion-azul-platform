@@ -24,9 +24,6 @@
 
   background: #002d72;
   color: #ffffff;
-
-  /* Subtle corporate accent hairline */
-  border-bottom: 1px solid rgba(201, 47, 59, 0.7);
 }
 
 .top-contact-bar-track {
@@ -69,9 +66,16 @@
 
 a.top-contact-item:hover {
   color: #ffffff;
-  text-decoration: underline;
-  text-decoration-color: rgba(255, 120, 130, 0.95);
-  text-underline-offset: 4px;
+  text-decoration: none;
+}
+
+a.top-contact-item:hover .top-contact-label {
+  color: #ffffff;
+  text-shadow: 0 0 14px rgba(255, 255, 255, 0.55);
+}
+
+a.top-contact-item:hover .top-contact-icon {
+  color: #ffffff;
 }
 
 a.top-contact-item:focus-visible {
@@ -90,11 +94,13 @@ a.top-contact-item:focus-visible {
   display: inline-flex;
   align-items: center;
   color: rgba(255, 255, 255, 0.88);
+  transition: color 200ms ease;
 }
 
 .top-contact-label {
   display: inline-flex;
   align-items: center;
+  transition: color 200ms ease, text-shadow 200ms ease;
 }
 
 .top-contact-short {
@@ -160,7 +166,9 @@ a.top-contact-item:focus-visible {
     transform: none;
   }
 
-  .top-contact-item {
+  .top-contact-item,
+  .top-contact-label,
+  .top-contact-icon {
     transition: none;
   }
 }
