@@ -1,0 +1,163 @@
+/* Sticky wrapper that keeps the slim contact bar attached above the main white header */
+
+.site-header-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+}
+
+.site-header-sticky > .site-header {
+  position: relative;
+  top: auto;
+  z-index: auto;
+}
+
+/* Slim corporate top contact bar (modern smooth marquee) */
+
+.top-contact-bar {
+  width: 100%;
+  min-height: 34px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+
+  background: var(--color-primary);
+  color: #ffffff;
+
+  /* Subtle corporate accent hairline */
+  border-bottom: 1px solid rgba(201, 47, 59, 0.7);
+}
+
+.top-contact-bar-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: top-contact-scroll 46s linear infinite;
+}
+
+.top-contact-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.top-contact-segment {
+  display: inline-flex;
+  align-items: center;
+}
+
+.top-contact-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  color: rgba(255, 255, 255, 0.93);
+  font-family: var(--font-family-base);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition: color 160ms ease;
+}
+
+a.top-contact-item:hover {
+  color: #ffffff;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 120, 130, 0.95);
+  text-underline-offset: 4px;
+}
+
+a.top-contact-item:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.top-contact-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.top-contact-icon {
+  display: inline-flex;
+  align-items: center;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.top-contact-label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.top-contact-short {
+  display: none;
+}
+
+.top-contact-sep {
+  width: 3px;
+  height: 3px;
+  margin: 0 20px 0 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.38);
+  flex-shrink: 0;
+}
+
+/* Smooth pause on mouse hover or keyboard focus for comfortable reading/clicking */
+.top-contact-bar:hover .top-contact-bar-track,
+.top-contact-bar:focus-within .top-contact-bar-track {
+  animation-play-state: paused;
+}
+
+@keyframes top-contact-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Mobile: compact short labels so items fit cleanly on narrow screens */
+@media (max-width: 768px) {
+  .top-contact-bar {
+    min-height: 32px;
+  }
+
+  .top-contact-item {
+    font-size: 0.74rem;
+    gap: 6px;
+  }
+
+  .top-contact-inner {
+    gap: 6px;
+  }
+
+  .top-contact-full {
+    display: none;
+  }
+
+  .top-contact-short {
+    display: inline;
+  }
+
+  .top-contact-sep {
+    margin: 0 12px 0 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top-contact-bar-track {
+    animation: none;
+    transform: none;
+  }
+
+  .top-contact-item {
+    transition: none;
+  }
+}

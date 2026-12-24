@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { NavLink } from 'react-router'
 import MobileMenu from './MobileMenu'
+import TopContactBar from './TopContactBar'
 
 const navigation = [
   { label: 'Inicio', path: '/' },
@@ -17,7 +18,10 @@ export default function Header() {
 
   return (
     <>
-      <header className="site-header">
+      <div className="site-header-sticky">
+        <TopContactBar />
+
+        <header className="site-header">
         <NavLink to="/" className="site-logo" aria-label="Corporación Azul - Inicio">
         <img
             src="/images/corporacion-azul-logo.png"
@@ -67,7 +71,8 @@ export default function Header() {
             <path d="M4 7h16M4 12h16M4 17h16" />
           </svg>
         </button>
-      </header>
+        </header>
+      </div>
 
       <MobileMenu
         isOpen={menuOpen}
