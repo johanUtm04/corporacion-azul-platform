@@ -380,6 +380,10 @@ class HostNormalizationTests(unittest.TestCase):
             upload_ftps.normalize_host_and_port("FTP_SERVER=ftp://tommy2.heliohost.org/ ", ""),
             ("tommy2.heliohost.org", 21),
         )
+        self.assertEqual(
+            upload_ftps.normalize_host_and_port("ftpserver=tommy2.heliohost.org", ""),
+            ("tommy2.heliohost.org", 21),
+        )
 
     def test_rejects_invalid_host_characters_and_bad_ports(self):
         for bad in ["", "bad host.com", "host with space", "host:abc", "..", "host..evil", "under_score.com"]:

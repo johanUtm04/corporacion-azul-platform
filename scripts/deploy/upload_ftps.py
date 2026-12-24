@@ -64,9 +64,9 @@ def normalize_host_and_port(raw_host: str, raw_port: str) -> tuple[str, int]:
     """Accept a bare hostname and tolerate common paste wrappers safely."""
     host = raw_host.strip()
 
-    # Strip accidental KEY= prefix (e.g. pasting 'FTP_SERVER=tommy2.heliohost.org').
-    if "=" in host and host.split("=", 1)[0].strip().upper() in ("FTP_SERVER", "HOST", "FTP_HOST"):
-        host = host.split("=", 1)[1].strip()
+    # Strip accidental KEY= label prefix of any kind (a valid hostname never contains '=').
+    if "=" in host:
+        host = host.split("=", 1)[1]
 
     # Strip surrounding quotes and whitespace (possibly nested e.g. '"ftp://host"').
     for _ in range(3):

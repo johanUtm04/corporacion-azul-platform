@@ -187,42 +187,70 @@ jobs:
           raw_tok = (os.environ.get('RAW_CF_TOKEN') or '').strip()
           if raw_tok.lower().startswith('bearer '):
               raw_tok = raw_tok[7:].strip()
-          for _ in range(3):
-              raw_tok = raw_tok.strip().strip('"\'')
 
           raw_acct = (os.environ.get('RAW_CF_ACCT') or '').strip()
+          # Strip 'KEY=' label prefixes only when the prefix is a known label name.
+          known_labels = ('CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_TOKEN', 'API_TOKEN', 'API_KEY', 'CF_TOKEN', 'TOKEN', 'TOKEN_VALUE')
+          for label in known_labels:
+              if raw_tok.upper().startswith(label + '='):
+                  raw_tok = raw_tok.split('=', 1)[1].strip()
+                  break
+          if '=' in raw_acct:
+              raw_acct = raw_acct.split('=', 1)[1].strip()
+
           for _ in range(3):
+              raw_tok = raw_tok.strip().strip('"\'')
               raw_acct = raw_acct.strip().strip('"\'')
 
           if not re.fullmatch(r'[A-Za-z0-9_-]{16,64}', raw_acct):
               sys.exit(f'::error::CLOUDFLARE_ACCOUNT_ID invalid format after trimming (length={len(raw_acct)}). Expected 32 hex characters (0-9, a-f) only.')
-          if not re.fullmatch(r'[A-Za-z0-9_-]{20,200}', raw_tok):
-              sys.exit(f'::error::CLOUDFLARE_API_TOKEN invalid format after trimming (length={len(raw_tok)}). Expected only letters, digits, - and _ (20-200 chars; no spaces, dots, quotes or = signs). Create/copy a raw Cloudflare API Token.')
+          if not raw_tok or any(ch.isspace() for ch in raw_tok):
+              sys.exit(f'::error::CLOUDFLARE_API_TOKEN still contains whitespace or is empty after trimming (length={len(raw_tok)}). Paste ONLY the token itself.')
 
           print(f'::add-mask::{raw_tok}')
           print(f'::add-mask::{raw_acct}')
           with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as fh:
               fh.write(f'CF_TOKEN_CLEAN={raw_tok}\nCF_ACCT_CLEAN={raw_acct}\n')
-          print('Credential format OK after trimming wrappers.')
+          print(f'Credential format prepped (token length={len(raw_tok)}). Passing to Cloudflare verify API.')
           PY
 
       - name: Verify API token is active with Cloudflare API
         run: |
-          code="$(curl -sS -o "${RUNNER_TEMP}/cf-token-verify.json" -w "%{http_code}" \
-            "https://api.cloudflare.com/client/v4/user/tokens/verify" \
-            -H "Authorization: Bearer ${CF_TOKEN_CLEAN}")"
-          python3 - "$code" "${RUNNER_TEMP}/cf-token-verify.json" <<'PY'
+          if [[ "${CF_TOKEN_CLEAN}" == cfat_* ]]; then
+            endpoints=("https://api.cloudflare.com/client/v4/accounts/${CF_ACCT_CLEAN}/tokens/verify" "https://api.cloudflare.com/client/v4/user/tokens/verify")
+          else
+            endpoints=("https://api.cloudflare.com/client/v4/user/tokens/verify" "https://api.cloudflare.com/client/v4/accounts/${CF_ACCT_CLEAN}/tokens/verify")
+          fi
+
+          verified=0
+          for url in "${endpoints[@]}"; do
+            code="$(curl -sS -o "${RUNNER_TEMP}/cf-token-verify.json" -w "%{http_code}" \
+              "${url}" -H "Authorization: Bearer ${CF_TOKEN_CLEAN}")"
+            verdict="$(python3 - "$code" "${RUNNER_TEMP}/cf-token-verify.json" <<'PY'
           import json, sys
           code = sys.argv[1]
           try:
               data = json.load(open(sys.argv[2], encoding='utf-8'))
-          except Exception as exc:
-              sys.exit(f'::error::Could not parse Cloudflare verify response (HTTP {code}): {exc}')
+          except Exception:
+              print('invalid-json'); raise SystemExit(0)
           result = data.get('result') or {}
-          print(f"Cloudflare token verify: HTTP {code}, success={data.get('success')}, tokenStatus={result.get('status')}, errors={data.get('errors')}")
-          if code != '200' or not data.get('success'):
-              sys.exit('::error::Cloudflare rejected CLOUDFLARE_API_TOKEN as invalid/expired. Create a fresh API token with Account -> Cloudflare Pages -> Edit permission.')
+          errs = data.get('errors') or []
+          print(f"HTTP {code}, success={data.get('success')}, status={result.get('status')}, errors={errs}")
           PY
+          )"
+            label="user/tokens/verify"
+            if [[ "$url" != *"/user/"* ]]; then label="accounts/<account>/tokens/verify"; fi
+            echo "Verify via ${label} -> ${verdict}"
+            if [[ "$verdict" == *"success=True"* ]]; then
+              verified=1
+              break
+            fi
+          done
+
+          if [ "$verified" -ne 1 ]; then
+            echo "::error::Cloudflare rejected CLOUDFLARE_API_TOKEN on both user and account verify endpoints. Create a fresh API token with Account -> Cloudflare Pages -> Edit permission and update the secret."
+            exit 1
+          fi
 
       - name: Deploy bundle to Cloudflare Pages (Wrangler Direct Upload)
         id: deploy
