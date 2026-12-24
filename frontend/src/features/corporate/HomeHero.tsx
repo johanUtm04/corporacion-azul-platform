@@ -10,8 +10,8 @@ export default function HomeHero() {
         </span>
 
         <h1 id="home-hero-title">
-          Materiales para construir
-          <span> lo que sigue.</span>
+          Materiales para la construcción
+          <span> cerca de ti</span>
         </h1>
 
         <p>
