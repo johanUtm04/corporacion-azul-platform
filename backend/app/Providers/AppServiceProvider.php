@@ -2,15 +2,13 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\ServiceProvider;
-use RuntimeException;
-
-//Rate Limiting Imports
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+// Rate Limiting Imports
 use Illuminate\Support\Facades\RateLimiter;
-
+use Illuminate\Support\ServiceProvider;
+use RuntimeException;
 
 class AppServiceProvider extends ServiceProvider
 {

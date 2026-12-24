@@ -1,0 +1,253 @@
+name: Continuous Deployment
+
+# Vercel-style promotion flow on staging:
+#   push to staging -> Backend CI + Frontend CI pass -> manual approval (GitHub
+#   Environment "staging" with required reviewers) -> deploy -> HTTP smoke checks.
+# Nothing is deployed if CI fails or while the environment approval is pending.
+
+on:
+  push:
+    branches: [staging]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch or commit SHA to deploy (re-verified by CI before deploying)'
+        required: true
+        type: string
+        default: 'staging'
+      deploy_backend:
+        description: 'Deploy Laravel backend to HelioHost staging'
+        required: true
+        type: boolean
+        default: true
+      deploy_frontend:
+        description: 'Deploy React frontend to Cloudflare Pages staging'
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# Serialize deployments to staging; never cancel an in-flight deployment midway.
+concurrency:
+  group: continuous-deployment-staging
+  cancel-in-progress: false
+
+jobs:
+  backend-ci:
+    name: Backend CI
+    uses: ./.github/workflows/backend-ci.yml
+    permissions:
+      contents: read
+    with:
+      ref: ${{ inputs.ref || github.sha }}
+
+  frontend-ci:
+    name: Frontend CI
+    uses: ./.github/workflows/frontend-ci.yml
+    permissions:
+      contents: read
+    with:
+      ref: ${{ inputs.ref || github.sha }}
+      api_base_url: ${{ vars.STAGING_API_BASE_URL || 'https://api.johanlopezrey1.helioho.st' }}
+
+  deploy-backend:
+    name: Deploy Backend (HelioHost staging)
+    needs: [backend-ci, frontend-ci]
+    if: ${{ success() && (github.event_name == 'push' || inputs.deploy_backend == true) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    environment:
+      name: staging
+      url: https://api.johanlopezrey1.helioho.st
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+
+      - name: Resolve deployment identifiers
+        run: |
+          COMMIT_SHA="$(git rev-parse HEAD)"
+          echo "COMMIT_SHA=${COMMIT_SHA}" >> "$GITHUB_ENV"
+          echo "DEPLOY_ID=${{ github.run_id }}-${{ github.run_attempt }}-$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
+          echo "Deploying commit ${COMMIT_SHA} with deploy ID ${DEPLOY_ID}"
+
+      - name: Set up PHP 8.3 and Composer 2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, curl, zip, dom, fileinfo
+          coverage: none
+          tools: composer:2
+
+      - name: Cache Composer packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/composer
+          key: ${{ runner.os }}-composer-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-composer-
+
+      - name: Install production Composer dependencies on runner
+        run: composer install --working-dir=backend --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
+        env:
+          APP_ENV: production
+          DB_CONNECTION: none
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          COMPOSER_PROCESS_TIMEOUT: '600'
+
+      - name: Build production release.zip
+        run: python3 scripts/deploy/build_backend_release.py --source backend --output "${RUNNER_TEMP}/release.zip" --sha "${COMMIT_SHA}"
+
+      - name: Verify FTPS settings are present
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER || vars.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME || vars.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          missing=0
+          for var in FTP_SERVER FTP_USERNAME FTP_PASSWORD; do
+            if [ -z "${!var}" ]; then
+              echo "::error::Missing ${var}. Add it under GitHub -> Settings -> Environments -> staging -> Environment secrets."
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - name: Upload release.zip atomically via FTPS
+        run: python3 scripts/deploy/upload_ftps.py
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER || vars.FTP_SERVER }}
+          FTP_PORT: ${{ secrets.FTP_PORT || vars.FTP_PORT || '21' }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME || vars.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_REMOTE_DIR: ${{ secrets.FTP_REMOTE_DIR || vars.FTP_REMOTE_DIR || '.' }}
+          DEPLOY_ZIP: ${{ runner.temp }}/release.zip
+          DEPLOY_ID: ${{ env.DEPLOY_ID }}
+          DEPLOY_SHA: ${{ env.COMMIT_SHA }}
+
+      - name: Wait for server runner and run smoke checks
+        run: node scripts/ci/smoke-backend.mjs
+        env:
+          API_BASE_URL: ${{ vars.STAGING_API_BASE_URL || 'https://api.johanlopezrey1.helioho.st' }}
+          EXPECTED_DEPLOY_ID: ${{ env.DEPLOY_ID }}
+          EXPECTED_COMMIT_SHA: ${{ env.COMMIT_SHA }}
+          FRONTEND_ORIGIN: ${{ vars.STAGING_FRONTEND_URL || 'https://corporacion-azul-platform.pages.dev' }}
+          DEPLOY_POLL_TIMEOUT_SECONDS: '1200'
+          DEPLOY_POLL_INTERVAL_SECONDS: '10'
+
+  deploy-frontend:
+    name: Deploy Frontend (Cloudflare Pages staging)
+    needs: [backend-ci, frontend-ci]
+    if: ${{ success() && (github.event_name == 'push' || inputs.deploy_frontend == true) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: staging
+      url: https://corporacion-azul-platform.pages.dev
+    permissions:
+      contents: read
+      actions: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+
+      - name: Resolve commit SHA
+        run: echo "COMMIT_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Download tested frontend build artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: frontend-dist
+          path: frontend/dist
+
+      - name: Verify downloaded build
+        run: |
+          test -f frontend/dist/index.html
+          du -sh frontend/dist
+
+      - name: Clean and verify Cloudflare credentials (without exposing secrets)
+        env:
+          RAW_CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          RAW_CF_ACCT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python3 scripts/ci/prepare_cf_secrets.py
+
+      - name: Verify API token is active with Cloudflare API
+        run: |
+          if [[ "${CF_TOKEN_CLEAN}" == cfat_* ]]; then
+            endpoints=("https://api.cloudflare.com/client/v4/accounts/${CF_ACCT_CLEAN}/tokens/verify" "https://api.cloudflare.com/client/v4/user/tokens/verify")
+          else
+            endpoints=("https://api.cloudflare.com/client/v4/user/tokens/verify" "https://api.cloudflare.com/client/v4/accounts/${CF_ACCT_CLEAN}/tokens/verify")
+          fi
+
+          verified=0
+          for url in "${endpoints[@]}"; do
+            code="$(curl -sS -o "${RUNNER_TEMP}/cf-token-verify.json" -w "%{http_code}" \
+              "${url}" -H "Authorization: Bearer ${CF_TOKEN_CLEAN}")"
+            verdict="$(python3 - "$code" "${RUNNER_TEMP}/cf-token-verify.json" <<'PY'
+          import json, sys
+          code = sys.argv[1]
+          try:
+              data = json.load(open(sys.argv[2], encoding='utf-8'))
+          except Exception:
+              print('invalid-json'); raise SystemExit(0)
+          result = data.get('result') or {}
+          errs = data.get('errors') or []
+          print(f"HTTP {code}, success={data.get('success')}, status={result.get('status')}, errors={errs}")
+          PY
+          )"
+            label="user/tokens/verify"
+            if [[ "$url" != *"/user/"* ]]; then label="accounts/<account>/tokens/verify"; fi
+            echo "Verify via ${label} -> ${verdict}"
+            if [[ "$verdict" == *"success=True"* ]]; then
+              verified=1
+              break
+            fi
+          done
+
+          if [ "$verified" -ne 1 ]; then
+            echo "::error::Cloudflare rejected CLOUDFLARE_API_TOKEN on both user and account verify endpoints. Create a fresh API token with Account -> Cloudflare Pages -> Edit permission and update the secret."
+            exit 1
+          fi
+
+      - name: Deploy bundle to Cloudflare Pages (Wrangler Direct Upload)
+        id: deploy
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ env.CF_TOKEN_CLEAN }}
+          accountId: ${{ env.CF_ACCT_CLEAN }}
+          wranglerVersion: '4.177.0'
+          command: pages deploy frontend/dist --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT || 'corporacion-azul-platform' }} --branch=staging --commit-hash=${{ env.COMMIT_SHA }} --commit-dirty=true
+
+      - name: Run frontend post-deploy smoke checks
+        run: node scripts/ci/smoke-frontend.mjs
+        env:
+          FRONTEND_URL: ${{ vars.STAGING_FRONTEND_URL || 'https://corporacion-azul-platform.pages.dev' }}
+          DIST_DIR: frontend/dist
+          API_BASE_URL: ${{ vars.STAGING_API_BASE_URL || 'https://api.johanlopezrey1.helioho.st' }}
+
+      - name: Summarize Cloudflare deployment
+        if: success()
+        run: |
+          {
+            echo "### Cloudflare Pages deployment summary"
+            echo ""
+            echo "| Property | Value |"
+            echo "|---|---|"
+            echo "| Commit SHA | \`${COMMIT_SHA}\` |"
+            echo "| Production (staging) URL | https://corporacion-azul-platform.pages.dev |"
+            echo "| Deployment URL | ${{ steps.deploy.outputs.deployment-url }} |"
+            echo "| Pages branch | staging (primary branch of Pages project) |"
+            echo ""
+          } >> "${GITHUB_STEP_SUMMARY}"
