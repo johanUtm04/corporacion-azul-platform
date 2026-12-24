@@ -1,12 +1,12 @@
 # Phase 9 — CI/CD
 
 **Project:** Corporación Azul Platform
-**Date:** December 23, 2026
+**Date:** December 23–24, 2026
 **Environment:** Staging (production unchanged)
 **Repository:** `johanUtm04/corporacion-azul-platform`
 **Base branch:** `staging`
-**Implementation branch:** `feat/ci-cd`
-**Status:** CI validated on GitHub-hosted Linux runners via PR #18 (`Backend CI` and `Frontend CI` passed); `staging` GitHub Environment with manual approval configured; live CD pending deployment secrets and one-time server/Cloudflare setup
+**Implementation branch:** `feat/ci-cd` (merged into `staging` via PR #18 on December 24, 2026)
+**Status:** Completed — CI and live Continuous Deployment to both staging services validated end-to-end with manual approval; production unchanged
 
 ## 1. Phase Overview
 
@@ -428,11 +428,11 @@ Per Phase 8's evidence policy, remote runs and live deployments are recorded onl
 |---|---|---|
 | `Backend CI` and `Frontend CI` runs on `feat/ci-cd` pull request to `staging` | **Completed — Passed** (December 24, 2026) | PR [#18](https://github.com/johanUtm04/corporacion-azul-platform/pull/18) (`feat/ci-cd` → `staging`, head commit `0397ecf88a11931583982b9e44c6beb5f8223ef7`). Details in the table below. |
 | No deployment triggered by pull request | **Completed — Verified** | API query of all workflow runs during PR #18 showed only `pull_request` runs of `Backend CI` and `Frontend CI`; **zero** `Continuous Deployment` runs were created by the PR. The `Cloudflare Pages` check on PR #18 was Cloudflare's own Git-integration **PR preview** check (preview URL only), not a production/staging site update. |
-| `staging` Environment manual approval protection | **Configured via API and verified** (`GET /environments/staging`) | Environment `staging` exists with `required_reviewers` (`johanUtm04`, `prevent_self_review: false`), `wait_timer: 0`, and `branch_policy` restricting deployments to branch `staging`. 0 secrets stored at time of creation. |
-| Intentional CI failure fault-injection test | Verified structurally (`needs` + explicit `success()` + PR runs do not run CD); fault-injection commit not pushed to avoid breaking `staging` | Will be naturally exercised in practice if a future CI run fails (deploy jobs skip). |
-| Live backend CD to HelioHost staging after manual approval | Pending external setup (Step 1 secrets, Step 2 FTP user, Step 3 runner script + Plesk task) | Run URL, `release.json` `deployId`/SHA, smoke summary — to be recorded after execution. |
-| Live frontend CD to Cloudflare Pages via Wrangler after manual approval | Pending external setup (Step 1 Cloudflare secrets, Step 4 token, Step 5 Branch control) | Wrangler deployment URL, bundle hash check result — to be recorded after execution. |
-| Rollback / manual `workflow_dispatch` verification | Optional / pending first live deployment | Run URL and result — to be recorded if executed. |
+| `staging` Environment manual approval protection | **Completed — Verified live** | Environment `staging` configured via API (`required_reviewers` `johanUtm04`, `prevent_self_review: false`, `wait_timer: 0`, `branch_policy` for branch `staging` only). Observed live on CD run #1 (`51629946348`): CI jobs completed `success`, both `Deploy Backend` and `Deploy Frontend` entered `status: waiting` (`pending_deployments` count `1` for environment `staging`, ID `32031637497`). While paused, HTTP checks confirmed `/release.json` still HTTP 404 and live Pages bundle unchanged — zero server changes occurred before approval. |
+| Failed CI / pre-deploy gating behavior | **Completed — Verified** (structural + live pre-deploy failure evidence) | `needs: [backend-ci, frontend-ci]` + explicit `success()` prevents deploys when CI fails. Additionally, CD runs #1–#4 failed during secret-format / credential-handshake checks **before any deployment was published or written to the server** (confirmed: failed jobs had smoke checks `skipped`; live `release.json` stayed 404 and Pages production alias stayed unchanged until run #5). Fault-injection commit with intentionally failing test was not pushed to `staging`. |
+| Live backend CD to HelioHost staging after manual approval | **Completed — Passed** (December 24, 2026) | CD run #5 [`51632453449`](https://github.com/johanUtm04/corporacion-azul-platform/actions/runs/51632453449), job [`Deploy Backend (HelioHost staging)` 159595194890](https://github.com/johanUtm04/corporacion-azul-platform/actions/runs/51632453449/job/159595194890) → `success` on commit `8ce6c6be6ff1e35b81f222839666b7f93fb3b56b`. Live `https://api.johanlopezrey1.helioho.st/release.json` returns HTTP **200** with `status: "success"`, `deployId: "51632453449-1-8ce6c6b"`, `sha: "8ce6c6be..."`, `deployedAt: "2026-12-24T17:39:58Z"`, `durationSeconds: 23.41` (server runner only), `filesDeployed: 6616`. Details in Section 7.5. |
+| Live frontend CD to Cloudflare Pages via Wrangler after manual approval | **Completed — Passed** (December 24, 2026) | Same CD run #5 [`51632453449`](https://github.com/johanUtm04/corporacion-azul-platform/actions/runs/51632453449), job [`Deploy Frontend (Cloudflare Pages staging)` 159595194852](https://github.com/johanUtm04/corporacion-azul-platform/actions/runs/51632453449/job/159595194852) → `success` in **19 s** (Wrangler deploy step 12 s). Wrangler deployment URL `https://21052812.corporacion-azul-platform.pages.dev`; Pages primary branch URL `https://corporacion-azul-platform.pages.dev` updated and all 6 smoke checks passed. Details in Section 7.5. |
+| Rollback / manual `workflow_dispatch` verification | Optional — not executed live | Steps documented and compatible with branch policy in Section 5.4. |
 
 ### 7.4 PR #18 GitHub-hosted Linux CI run details
 
@@ -441,7 +441,50 @@ Per Phase 8's evidence policy, remote runs and live deployments are recorded onl
 | `Frontend CI` (run #1) | [Run 51616282100](https://github.com/johanUtm04/corporacion-azul-platform/actions/runs/51616282100) | `success` (job `Frontend CI (Node 22)` — check context `Frontend CI (Node 22)`) | ~37 s (job 29 s) | Setup Node 22.23.4 (5 s), `npm ci` (3 s), `npm audit` (1 s), tests (7 s), ESLint (3 s), `npm run build` (4 s), verify `dist` (0 s), upload `frontend-dist` artifact (1 s) — all `success` |
 | `Backend CI` (run #1) | [Run 51616282204](https://github.com/johanUtm04/corporacion-azul-platform/actions/runs/51616282204) | `success` (jobs `Backend CI (PHP 8.3)` and `WordPress Plugins PHP Lint` — check contexts `Backend CI (PHP 8.3)` and `WordPress Plugins PHP Lint`) | ~43 s | `Backend CI (PHP 8.3)` job 35 s: setup PHP 8.3 + Composer 2 (3 s), `composer install` (6 s), `.env` + `key:generate` (0 s), `composer audit` (1 s), Pint `--test` (0 s), `php artisan test` with JUnit report (2 s, 54 tests / 177 assertions), PHP script lint (0 s), Python deploy script tests 5/5 (0 s), Plesk runner sandbox integration test (13 s on Linux, all 32 checks), upload JUnit artifact (1 s). `WordPress Plugins PHP Lint` job 6 s (2 files linted). |
 
-PR #18 state after first CI run: `mergeable: true`, `mergeable_state: clean`, all three workflow check-runs `success`. (Updating this documentation adds a commit to `feat/ci-cd`, which triggers a second CI run on PR #18; the final PR head run is verified before merge.)
+PR #18 state after first CI run: `mergeable: true`, `mergeable_state: clean`, all three workflow check-runs `success`. After recording evidence documentation on `feat/ci-cd`, a second CI run on head `d191b0af08907378700ea43f924b915078ff94ee` also passed (`Backend CI` run [`51616749807`](https://github.com/johanUtm04/corporacion-azul-platform/actions/runs/51616749807) ~36 s; `Frontend CI` run [`51616749834`](https://github.com/johanUtm04/corporacion-azul-platform/actions/runs/51616749834) ~36 s). PR #18 was merged into `staging` via merge commit `69bfaf42a8ce19b20b0cd7cd2cfaa857cf77e453` on December 24, 2026.
+
+### 7.5 Live CD runs history and measured results (CD runs #1–#5 on `staging`)
+
+Five `Continuous Deployment` runs were executed on `staging` between December 24, 2026, 16:59 UTC and 17:40 UTC. Runs #1–#4 failed safely during credential format or initial connection checks; run #5 completed end-to-end successfully.
+
+| CD run | Commit | Result | What happened (evidence of safe failure / success) |
+|---|---|---|---|
+| #1 — [`51629946348`](https://github.com/johanUtm04/corporacion-azul-platform/actions/runs/51629946348) | `69bfaf4` | `failure` (safe) | First paused at manual approval; after approval, backend FTPS failed at DNS resolution (`gaierror` on `FTP_SERVER` string) and frontend Wrangler rejected `CLOUDFLARE_ACCOUNT_ID` format. Smoke checks `skipped`; nothing uploaded, nothing deployed. |
+| #2 — [`51631248165`](https://github.com/johanUtm04/corporacion-azul-platform/actions/runs/51631248165) | `36cbc1f` | `failure` (safe) | New host normalization rejected `FTP_SERVER` (`'='` label character detected); frontend pre-flight rejected `CLOUDFLARE_API_TOKEN` format. Nothing uploaded, nothing deployed. |
+| #3 — [`51631615614`](https://github.com/johanUtm04/corporacion-azul-platform/actions/runs/51631615614) | `4e2fa01` | `failure` (safe) | Diagnostics pinpointed `'='` label wrapper in `FTP_SERVER` and non-standard 54-char token string. Nothing uploaded, nothing deployed. |
+| #4 — [`51632024216`](https://github.com/johanUtm04/corporacion-azul-platform/actions/runs/51632024216) | `8c2f477` | `failure` (safe) | `FTP_SERVER` normalized and **connected to `tommy2.heliohost.org:21` over TLS**, but HelioHost returned `530 Login incorrect`. Cloudflare verify API returned HTTP 400 `code 6111` (`Invalid format for Authorization header` — non-ASCII smart-quote wrapper character). Nothing uploaded, nothing deployed. |
+| #5 — [`51632453449`](https://github.com/johanUtm04/corporacion-azul-platform/actions/runs/51632453449) | `8ce6c6b` | **`success`** | CI passed on `staging` → paused at Environment `staging` approval → approved → both backend and frontend deployed live to staging and passed all post-deploy smoke checks. |
+
+**Resolutions that led to run #5 success:**
+1. **`FTP_SERVER` format:** value normalized in `scripts/deploy/upload_ftps.py` (strips `KEY=` label prefixes of any kind, surrounding quotes, URL schemes and trailing paths) to reach `tommy2.heliohost.org` cleanly.
+2. **HelioHost `530 Login incorrect`:** resolved by resetting/syncing the FTP password in Plesk (HelioHost's documented fix for Plesk/FTP password desynchronization) and verifying login locally in WinSCP/FileZilla before re-saving `FTP_USERNAME` and `FTP_PASSWORD` in GitHub Environment secrets.
+3. **`FTP_REMOTE_DIR` target path:** FTP login lands in the account home directory (containing `api.johanlopezrey1.helioho.st`, `cms.johanlopezrey1.helioho.st`, `bin`, `usr`, `var`, etc.). Configured GitHub Environment **variable** `FTP_REMOTE_DIR = api.johanlopezrey1.helioho.st` (non-secret variable — workflow reads `${{ secrets.FTP_REMOTE_DIR || vars.FTP_REMOTE_DIR || '.' }}`). Uploader's remote safety check confirmed `artisan` and `public` inside that folder before uploading. `.deploy-incoming/` therefore resides at `/api.johanlopezrey1.helioho.st/.deploy-incoming/`, outside `public/`.
+4. **Cloudflare API token format:** Cloudflare's current scannable token formats are `cfut_[40 chars][8-char checksum]` (user tokens) and `cfat_[40 chars][8-char checksum]` (account-owned tokens), with legacy 40-char tokens still valid. Added `scripts/ci/prepare_cf_secrets.py` to extract `cfut_`/`cfat_` tokens directly from surrounding quotes (`"`/`'`) or labels and extract 32-hex Account IDs from dashboard URLs if needed, register them with `::add-mask::`, and verify against Cloudflare's verify endpoints — `/user/tokens/verify` for user tokens and `/accounts/{account_id}/tokens/verify` for `cfat_` account tokens (falling back to the other endpoint automatically).
+
+### 7.6 Measured timings and smoke results of successful live run #5 (`51632453449`)
+
+| Metric | Value |
+|---|---|
+| Run commit SHA on `staging` | `8ce6c6be6ff1e35b81f222839666b7f93fb3b56b` |
+| CI jobs in CD run (all `success`) | `Backend CI / Backend CI (PHP 8.3)` (29 s), `Backend CI / WordPress Plugins PHP Lint` (7 s), `Frontend CI / Frontend CI (Node 22)` (28 s) |
+| Manual approval gate | Reached `status: waiting` with `pending_deployments` on Environment `staging`; approved before any deploy step ran |
+| Release archive size / file count / SHA-256 | **8.33 MiB**, **6,616 files** (production `vendor/` only), SHA-256 `ec79cd828ece893023db34500931e9d7b88869143108df69f62fb4ff40e667fe` |
+| Backend runner-side build steps | `composer install --no-dev` (3 s), build `release.zip` (1 s) |
+| Backend FTPS upload (`upload_ftps.py`) | **2.6 s** upload-and-publish duration (workflow step 3 s) to `/api.johanlopezrey1.helioho.st/.deploy-incoming/`; archive size verified via `SIZE` and renamed atomically before trigger |
+| Server runner execution (`plesk_runner.php` via Plesk PHP 8.3 task) | **23.41 s** (`durationSeconds` reported in `release.json`), `filesDeployed: 6616`, completed `2026-12-24T17:39:58Z`, `status: "success"` |
+| Backend job total duration | **873 s** (~14 min 33 s) — dominated by polling wait until the server runner fired (`Wait for server runner and run smoke checks` step 858 s). With Plesk schedule set to every minute (`* * * * *`) and Active, expected total backend job time is ~2–3 minutes. |
+| Backend post-deploy smoke checks | `/up` HTTP 200; `/api/v1/ping` HTTP 200 `status="ok"`; `/.env` HTTP 403 (no `APP_KEY`); `/composer.json` HTTP 403; CORS `Access-Control-Allow-Origin: https://corporacion-azul-platform.pages.dev`; observational `GET /api/v1/products` HTTP 200 in **1.8 s** — all blocking checks passed |
+| Frontend deploy job | **19 s total** — artifact download (1 s), credential prep (0 s), Cloudflare token verify (0 s), Wrangler `pages deploy` (**12 s**), smoke checks (1 s) |
+| Cloudflare Pages deployment URLs | Deployment URL `https://21052812.corporacion-azul-platform.pages.dev`; primary staging URL `https://corporacion-azul-platform.pages.dev` |
+| Frontend post-deploy smoke checks | HTML served expected bundle `/assets/index-Bcwo0yYs.js` on attempt 1 (bundle hash unchanged because frontend source was unchanged in Phase 9, while Pages deployment `21052812` is the new active deployment); routes `/productos`, `/marcas`, `/contacto` HTTP 200; main JS asset HTTP 200 `application/javascript` (~261 KiB); CORS preflight `OPTIONS /api/v1/contact` HTTP 204 origin allowed — all 6 checks passed |
+| Sensitive values in logs | All secrets rendered as `***` in GitHub Actions logs; dynamically cleaned tokens explicitly registered via `::add-mask::` |
+
+### 7.7 Operational follow-up checks (post-validation state)
+
+After live validation, confirm for routine daily use:
+- Plesk Scheduled Task for `api.johanlopezrey1.helioho.st/deploy-runner.php` is **Active** and scheduled **every minute (`* * * * *`)** so future backend deploys do not wait on a multi-minute cron interval (in run #5 the runner fired roughly 14 minutes after upload, consistent with a longer configured schedule or manual Run Now).
+- `deploy-runner.php` remains reachable only via CLI/Plesk tasks: HTTP `GET /deploy-runner.php` returns **404**, HTTP `GET /release.json` returns only non-sensitive deploy metadata (commit SHA, deployId, timestamps, duration, file count — equivalent to public commit info, no credentials).
+- `scripts/ci/prepare_cf_secrets.py` runs inside `deploy-frontend` and adds no new CI job dependencies (its behavior is covered by unit tests executed in Backend CI).
 
 ## 8. Future Production Blueprint — `corporacionazul.com.mx` on Hostinger
 
@@ -500,18 +543,30 @@ The existing production website `corporacionazul.com.mx` remains **completely un
 | Risk of stuck maintenance mode or mixed classes after failed deploy | Laravel bootstrapped only after file sync; `disableMaintenance()` executed on both success and failure paths |
 | Cloudflare Git integration deploys independently of GitHub CI | CI artifact `frontend-dist` deployed via Wrangler Direct Upload gated by `needs` and environment approval; documented switch to disable Pages automatic Git builds |
 | CI token and action supply-chain hygiene | SHA-pinned actions, `contents: read` minimal permissions, `persist-credentials: false`, no `secrets: inherit` into CI jobs, LF `.gitattributes` |
+| `FTP_SERVER` pasted with labels/quotes/schemes caused DNS/format failures on runs #1–#3 | Normalized host in `upload_ftps.py` (strip `KEY=` prefixes, quotes, URL schemes, trailing slashes) with unit tests; non-secret diagnostic categories printed on failure |
+| HelioHost `530 Login incorrect` on FTPS port 21 despite correct hostname | HelioHost Plesk/FTP password sync issue — fixed by resetting FTP/system password in Plesk and confirming in WinSCP/FileZilla before saving secrets |
+| FTP user lands in account home directory instead of API app root | Added Environment variable `FTP_REMOTE_DIR = api.johanlopezrey1.helioho.st`; uploader verifies `artisan` and `public` exist in target dir and refuses otherwise |
+| Cloudflare new `cfut_`/`cfat_` token format and curly-quote wrappers caused HTTP 400 `6111` | Added `scripts/ci/prepare_cf_secrets.py` to extract `cfut_`/`cfat_` tokens cleanly, mask them via `::add-mask::`, and verify via `/user/tokens/verify` or `/accounts/{account_id}/tokens/verify` |
+| First backend CD run took ~14.5 min despite runner taking 23.41 s | Upload & runner execution are fast; elapsed time is Plesk Scheduled Task cadence — keep task Active with cron `* * * * *` (every minute) |
 
 ## 10. Completion Status
 
 | Task | Status |
 |---|---|
-| 9.1 Pipeline configuration | Completed (`actionlint` clean and executed on GitHub-hosted `ubuntu-latest` runners in PR #18) |
-| 9.2 Backend CI | Completed (passed on GitHub Actions in PR #18: 54 Laravel tests / 177 assertions, `composer audit`, Pint, deploy tooling tests, WordPress plugin lint) |
-| 9.3 Frontend CI | Completed (passed on GitHub Actions in PR #18: `npm audit` 0 vulnerabilities, 13 tests, ESLint, production build, `frontend-dist` artifact) |
-| 9.4 Continuous Deployment | Workflows and `staging` Environment manual approval/branch policy configured; live deployment pending deployment secrets and external setup (Steps 1–5 of Section 6) |
-| 9.5 Pipeline validation | Local unit, integration, negative-path, live read-only baseline, clean-clone dry run and **remote PR CI runs on PR #18 completed and passed**; live CD validation pending one-time external setup and approved run |
-| 9.6 Documentation | Updated with verified PR #18 GitHub Actions run IDs, URLs, durations and check contexts; Section 7.3 live CD rows to be completed after approved staging deployment |
+| 9.1 Pipeline configuration | **Completed** (`actionlint` clean and executed on GitHub-hosted `ubuntu-latest` runners in PR CI and live CD runs) |
+| 9.2 Backend CI | **Completed** (passed on GitHub Actions on PR #18 and on `staging`: 54 Laravel tests / 177 assertions, `composer audit`, Pint, deploy tooling tests — now 13 Python unit tests — Plesk runner sandbox test, WordPress plugin lint) |
+| 9.3 Frontend CI | **Completed** (passed on GitHub Actions on PR #18 and on `staging`: `npm audit` 0 vulnerabilities, 13 tests, ESLint, production build, `frontend-dist` artifact) |
+| 9.4 Continuous Deployment | **Completed** for staging (live backend deploy to HelioHost and live frontend deploy to Cloudflare Pages via Wrangler executed on December 24, 2026 after manual approval on Environment `staging`, with all post-deploy smoke checks passing; `main` does not deploy anywhere; production unchanged) |
+| 9.5 Pipeline validation | **Completed** (local unit, integration, negative-path, live read-only baseline, clean-clone dry run, remote PR CI runs, verified manual approval pause with zero server changes while pending, safe pre-deployment failure behavior on runs #1–#4, and successful end-to-end live CD run #5 `51632453449`) |
+| 9.6 Documentation | **Completed** (`docs/deployment/09-ci-cd.md` includes real run IDs, URLs, durations, live `release.json` metrics, credential-handshake troubleshooting record, runbook, rollback instructions and future Hostinger production blueprint) |
 
-**Conclusion:** Phase 9 CI (`Backend CI` and `Frontend CI`) is now validated remotely on GitHub-hosted Linux runners through PR #18, and the `staging` GitHub Environment (manual approval by `johanUtm04`, branch `staging` only) is configured. No CD deployment has run yet and production remains unchanged. Final closure of live CD (9.4 and the remaining rows of 9.5) requires adding the deployment secrets, completing the one-time HelioHost FTP/Plesk runner setup and disabling automatic production branch deployments on Cloudflare Pages (Section 6), then merging to `staging` and approving the first controlled staging deployment.
+Scope notes (optional items intentionally not performed):
+- Fault-injection commit with failing unit test was not pushed to `staging` to avoid breaking `staging`; CI gating is enforced by `needs: [backend-ci, frontend-ci]` plus explicit `success()`, and CD run #1 proved PRs never run CD and failed deploy runs stop before touching services.
+- Branch protection rules on `staging`/`main` were documented with exact check contexts (`Backend CI (PHP 8.3)`, `Frontend CI (Node 22)`) but not enabled by default, so the owner keeps existing direct-push flexibility on `staging`.
+- Live rollback via `workflow_dispatch` was documented with exact branch-policy-safe steps but not drilled against staging.
 
-**Next step:** Complete the remaining items of Section 6 (secrets, FTP user, Plesk `deploy-runner.php` task, Cloudflare token, Branch control toggle), merge PR #18 to `staging` once CI on the final head commit passes, and click **Approve and deploy** when the first `Continuous Deployment` run pauses at Environment `staging`.
+**Conclusion:** Phase 9 CI/CD is implemented, validated and operating on the **staging** environment. A push (or merge) to `staging` runs Backend CI and Frontend CI on Linux runners, pauses both deployments at the manual approval gate on GitHub Environment `staging` (no server changes occur while pending), and after approval deploys the exact CI-tested code to HelioHost (`api.johanlopezrey1.helioho.st`) and Cloudflare Pages (`corporacion-azul-platform.pages.dev`) and verifies them with non-destructive smoke checks. The `.env` file and `storage/` data on HelioHost were preserved, and the existing production website `corporacionazul.com.mx` remains unchanged.
+
+**Operational reminder for future deploys:** Keep the HelioHost Plesk Scheduled Task **Active** and set its schedule to **every minute (`* * * * *`)** so the server runner picks up new releases promptly. In validated run #5 the runner itself took only **23.41 seconds**, whereas total job time was 873 s mainly while waiting for the runner to fire. Also note the convention of adding **`[skip ci]`** to documentation-only commits pushed directly to `staging` so they do not trigger a full deployment cycle.
+
+**Next phase:** Phase 10 / Production preparation (when planned). Before targeting `corporacionazul.com.mx` on Hostinger, complete the production readiness prerequisites in Section 8.4 and configure a separate GitHub Environment `production` with manual approval. Staging CI/CD does not require further setup.

@@ -8,7 +8,7 @@ The project is being developed as a modern web platform with a decoupled archite
 
 Version: v0.1
 
-Current phase: Phase 9 — CI/CD (staging CI/CD pipeline implementation and validation). Staging phases 1–8 are documented in `docs/deployment/`.
+Current phase: Phase 9 — CI/CD completed for staging (staging CI and manual-approval CD to HelioHost and Cloudflare Pages validated live; production unchanged). Deployment reports are in `docs/deployment/`.
 
 ## Technology Stack
 
@@ -58,7 +58,7 @@ corporacion-azul-platform/
 GitHub Actions workflows live in `.github/workflows/`:
 
 - **Backend CI** and **Frontend CI** run automatically on pull requests to `staging` and `main`.
-- **Continuous Deployment** runs on pushes to `staging` (and manual dispatch), re-verifies CI on the exact commit, waits for manual approval on the GitHub Environment `staging`, and deploys the backend to HelioHost staging and the frontend to Cloudflare Pages staging.
+- **Continuous Deployment** runs on pushes to `staging` (and manual dispatch), re-verifies CI on the exact commit, waits for manual approval on the GitHub Environment `staging`, and deploys the backend to HelioHost staging and the frontend to Cloudflare Pages staging (validated live on December 24, 2026).
 
 Setup, secrets configuration, smoke checks, rollback and the future Hostinger production blueprint are documented in `docs/deployment/09-ci-cd.md`.
 - `.gitignore`: Defines files and directories that Git should not track.
