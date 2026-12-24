@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Services\WordPress;
+
 use UnexpectedValueException;
 
 class ProductNormalizer
@@ -9,11 +10,11 @@ class ProductNormalizer
     {
         $brand = null;
         if (
-            !isset($product['id'], $product['title']['rendered'], $product['slug']) ||
-            !is_int($product['id']) ||
+            ! isset($product['id'], $product['title']['rendered'], $product['slug']) ||
+            ! is_int($product['id']) ||
             $product['id'] <= 0 ||
-            !is_string($product['title']['rendered']) ||
-            !is_string($product['slug'])
+            ! is_string($product['title']['rendered']) ||
+            ! is_string($product['slug'])
         ) {
             throw new UnexpectedValueException(
                 'Invalid WordPress product data.'
@@ -23,14 +24,14 @@ class ProductNormalizer
 
         $termGroups = $product['_embedded']['wp:term'] ?? [];
 
-        if (!is_array($termGroups) || !array_is_list($termGroups)) {
+        if (! is_array($termGroups) || ! array_is_list($termGroups)) {
             throw new UnexpectedValueException(
                 'Invalid WordPress taxonomy structure.'
             );
         }
 
         foreach ($termGroups as $terms) {
-            if (!is_array($terms) || !array_is_list($terms)) {
+            if (! is_array($terms) || ! array_is_list($terms)) {
                 throw new UnexpectedValueException(
                     'Invalid WordPress taxonomy group.'
                 );
@@ -38,10 +39,10 @@ class ProductNormalizer
 
             foreach ($terms as $term) {
                 if (
-                    !is_array($term) ||
-                    !isset($term['taxonomy'], $term['name']) ||
-                    !is_string($term['taxonomy']) ||
-                    !is_string($term['name'])
+                    ! is_array($term) ||
+                    ! isset($term['taxonomy'], $term['name']) ||
+                    ! is_string($term['taxonomy']) ||
+                    ! is_string($term['name'])
                 ) {
                     throw new UnexpectedValueException(
                         'Invalid WordPress taxonomy term.'

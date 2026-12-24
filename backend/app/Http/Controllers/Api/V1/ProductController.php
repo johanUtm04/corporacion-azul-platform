@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Services\WordPress\WordPressClient;
 use App\Services\WordPress\ProductNormalizer;
+use App\Services\WordPress\WordPressClient;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
@@ -44,8 +44,7 @@ class ProductController extends Controller
             );
 
             $products = array_map(
-                fn (array $product): array =>
-                    $normalizer->normalize($product),
+                fn (array $product): array => $normalizer->normalize($product),
                 $result['products']
             );
 
@@ -63,16 +62,14 @@ class ProductController extends Controller
                     'rest_post_invalid_page_number'
             ) {
                 return response()->json([
-                    'message' =>
-                        'Requested page is outside the available range.',
+                    'message' => 'Requested page is outside the available range.',
                 ], 422);
             }
 
             report($exception);
 
             return response()->json([
-                'message' =>
-                    'Product information is temporarily unavailable.',
+                'message' => 'Product information is temporarily unavailable.',
             ], 502);
 
         } catch (ConnectionException $exception) {
@@ -80,8 +77,7 @@ class ProductController extends Controller
             report($exception);
 
             return response()->json([
-                'message' =>
-                    'Product information is temporarily unavailable.',
+                'message' => 'Product information is temporarily unavailable.',
             ], 503);
 
         } catch (UnexpectedValueException $exception) {
@@ -89,8 +85,7 @@ class ProductController extends Controller
             report($exception);
 
             return response()->json([
-                'message' =>
-                    'Product information is temporarily unavailable.',
+                'message' => 'Product information is temporarily unavailable.',
             ], 502);
         }
     }
@@ -122,8 +117,7 @@ class ProductController extends Controller
             report($exception);
 
             return response()->json([
-                'message' =>
-                    'Product information is temporarily unavailable.',
+                'message' => 'Product information is temporarily unavailable.',
             ], 502);
 
         } catch (ConnectionException $exception) {
@@ -131,8 +125,7 @@ class ProductController extends Controller
             report($exception);
 
             return response()->json([
-                'message' =>
-                    'Product information is temporarily unavailable.',
+                'message' => 'Product information is temporarily unavailable.',
             ], 503);
 
         } catch (UnexpectedValueException $exception) {
