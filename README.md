@@ -10,6 +10,11 @@ Version: v0.1
 
 Current phase: Phase 9 — CI/CD completed for staging (staging CI and manual-approval CD to HelioHost and Cloudflare Pages validated live; production unchanged). Deployment reports are in `docs/deployment/`.
 
+## Documentation Entry Points
+
+- **Guía / manual para principiantes (en español):** [`docs/guides/manual-principiante.md`](docs/guides/manual-principiante.md) — cómo está armado el proyecto, qué archivo editar, cómo probar en preview y cómo publicar en staging de forma segura.
+- **Documentación técnica de fases de despliegue:** [`docs/deployment/`](docs/deployment/) (Fases 1 a 9, incluyendo CI/CD).
+
 ## Technology Stack
 
 ### Frontend
