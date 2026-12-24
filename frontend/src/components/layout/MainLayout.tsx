@@ -2,6 +2,7 @@ import { Outlet } from 'react-router'
 import Header from './Header'
 import Footer from './Footer'
 import ScrollToTop from './ScrollToTop'
+import WhatsAppFloat from './WhatsAppFloat'
 
 export default function MainLayout() {
   return (
@@ -14,6 +15,7 @@ export default function MainLayout() {
       </main>
 
       <Footer />
+      <WhatsAppFloat />
     </div>
   )
 }
