@@ -399,5 +399,35 @@ class HostNormalizationTests(unittest.TestCase):
             upload_ftps.normalize_host_and_port("tommy2.heliohost.org", "99999")
 
 
+prepare_cf = load_module("prepare_cf_secrets", REPO_ROOT / "scripts/ci/prepare_cf_secrets.py")
+
+
+class CloudflareSecretCleanerTests(unittest.TestCase):
+    def test_extracts_prefixed_token_from_curly_quotes_and_labels(self):
+        tok = "cfut_" + ("a1B2" * 10) + ("12345678")  # 5 + 40 + 8 = 53 chars
+        self.assertEqual(len(tok), 53)
+        self.assertEqual(prepare_cf.clean_token(f'“{tok}”'), tok)
+        self.assertEqual(prepare_cf.clean_token(f"Token: {tok}, please use"), tok)
+        self.assertEqual(prepare_cf.clean_token(f"Bearer {tok}"), tok)
+
+    def test_legacy_token_wrappers_stripped(self):
+        tok = "a" * 40
+        self.assertEqual(prepare_cf.clean_token(f'  "{tok}"\n'), tok)
+        self.assertEqual(prepare_cf.clean_token(f"CLOUDFLARE_API_TOKEN={tok}"), tok)
+
+    def test_account_id_from_url_and_quotes(self):
+        acct = "0123456789abcdef0123456789abcdef"
+        self.assertEqual(prepare_cf.clean_account_id(f"https://dash.cloudflare.com/{acct}/workers-and-pages"), acct)
+        self.assertEqual(prepare_cf.clean_account_id(f'“{acct}”'), acct)
+
+    def test_rejects_unrecoverable_and_never_leaks_secret(self):
+        with self.assertRaises(ValueError):
+            prepare_cf.clean_token("short")
+        with self.assertRaises(ValueError):
+            prepare_cf.clean_token("abc—def_—0123456789012345678901234567890123")
+        with self.assertRaises(ValueError):
+            prepare_cf.clean_account_id("not-an-account")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
