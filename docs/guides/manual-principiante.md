@@ -1,5 +1,7 @@
 # Manual para principiantes — Corporación Azul Platform
 
+> 🌐 **Idioma:** Español | **[🌎 Read in English](beginner-guide.md)**
+>
 > **¿Para quién es esta guía?** Para cualquier persona que empieza en el proyecto sin experiencia previa (o con poca experiencia) en Git, React, Laravel o CI/CD, y también para stakeholders o quien supervise cambios.
 >
 > **¿Qué vas a lograr con ella?** Entender cómo está armado el proyecto, saber qué archivo tocar para tareas comunes, hacer cambios sin romper nada y publicarlos en **staging** con seguridad (con o sin ayuda de un agente de IA).

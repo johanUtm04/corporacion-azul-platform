@@ -12,8 +12,9 @@ Current phase: Phase 9 — CI/CD completed for staging (staging CI and manual-ap
 
 ## Documentation Entry Points
 
-- **Guía / manual para principiantes (en español):** [`docs/guides/manual-principiante.md`](docs/guides/manual-principiante.md) — cómo está armado el proyecto, qué archivo editar, cómo probar en preview y cómo publicar en staging de forma segura.
-- **Documentación técnica de fases de despliegue:** [`docs/deployment/`](docs/deployment/) (Fases 1 a 9, incluyendo CI/CD).
+- **Beginner's Manual (English):** [`docs/guides/beginner-guide.md`](docs/guides/beginner-guide.md) — project architecture, which files to edit, preview testing and safe publishing to staging.
+- **Guía para principiantes (Español):** [`docs/guides/manual-principiante.md`](docs/guides/manual-principiante.md) — arquitectura del proyecto, qué archivo editar, pruebas en preview y publicación segura en staging.
+- **Technical phase documentation:** [`docs/deployment/`](docs/deployment/) (Phases 1–9, including CI/CD).
 
 ## Technology Stack
 
