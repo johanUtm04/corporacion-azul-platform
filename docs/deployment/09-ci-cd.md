@@ -6,7 +6,7 @@
 **Repository:** `johanUtm04/corporacion-azul-platform`
 **Base branch:** `staging`
 **Implementation branch:** `feat/ci-cd`
-**Status:** Implemented and validated locally and in a clean clone; remote GitHub Actions runs and live deployments pending external configuration and repository push
+**Status:** CI validated on GitHub-hosted Linux runners via PR #18 (`Backend CI` and `Frontend CI` passed); `staging` GitHub Environment with manual approval configured; live CD pending deployment secrets and one-time server/Cloudflare setup
 
 ## 1. Phase Overview
 
@@ -285,15 +285,19 @@ In Phases 6–7 the Pages project (`corporacion-azul-platform`) was connected wi
    | Main JS bundle asset | HTTP 200, `Content-Type` includes `javascript` (rejects SPA fallback `index.html` responses), body size > 1 KiB |
    | CORS preflight `OPTIONS /api/v1/contact` | HTTP 204 (or 200) with `Access-Control-Allow-Origin` equal to frontend origin (`OPTIONS` only — no form submission created) |
 
-4. **Required one-time Cloudflare change:** In Cloudflare dashboard → `corporacion-azul-platform` → **Settings → Builds & deployments**, disable automatic Git deployments (or disconnect Git integration / set automatic deployments off) once Wrangler deployment is active. Otherwise Cloudflare will continue to deploy pushes to `staging` on its own without waiting for CI or approval.
+4. **Required one-time Cloudflare change (Branch control):** Cloudflare Pages officially supports deploying with Wrangler to an existing Git-integrated Pages project as long as automatic deployments are paused via Branch control (no need to recreate the project or disconnect Git). In Cloudflare dashboard → **Workers & Pages** → `corporacion-azul-platform` → **Settings → Build → Branch control**:
+   - Turn off **Enable automatic production branch deployments**. This is the critical toggle so pushes to `staging` never publish to `https://corporacion-azul-platform.pages.dev` outside CI and approval.
+   - Optionally set **Preview branch** to **None (Disable automatic branch deployments)** if you also want to disable PR preview builds. Keeping preview builds enabled is harmless to production/staging: preview builds only create temporary preview URLs (such as the `Cloudflare Pages` check seen on PR #18) and never overwrite `corporacion-azul-platform.pages.dev`.
 
 ### 5.4 Rollback strategy
 
 Because Laravel has no independent database migrations and WordPress content lives outside Git deployments, code rollback is straightforward:
 
-1. In GitHub → **Actions → Continuous Deployment**, use **Run workflow** (`workflow_dispatch`) with `ref` set to the previous known-good commit SHA (or branch tag) and choose which component(s) to deploy.
+1. In GitHub → **Actions → Continuous Deployment → Run workflow** (`workflow_dispatch`):
+   - Leave GitHub's built-in **Use workflow from** selector on branch **`staging`**. This keeps `github.ref_name` equal to `staging`, which satisfies the Environment `staging` deployment branch policy (configured to allow only branch `staging`).
+   - Enter the previous known-good **commit SHA** into the workflow's `ref` input field (`ref` input controls `actions/checkout` for all jobs, so CI re-runs and deployment target that exact commit). Also select `deploy_backend` and/or `deploy_frontend` booleans as needed.
 2. The workflow checks out that exact commit, re-runs Backend CI and Frontend CI on it, pauses for `staging` environment approval, and deploys the previous version with the same post-deploy smoke checks.
-3. Alternatively, re-running an earlier successful workflow run redeploys that run's artifacts and commit after environment approval.
+3. Alternatively, re-running an earlier successful workflow run (`Re-run all jobs`) redeploys that run's artifacts and commit after environment approval (new `run_attempt` produces a new `deployId`).
 
 This is application-code rollback only; content changes made directly in WordPress admin are managed inside WordPress.
 
@@ -303,15 +307,21 @@ These steps are performed once by the repository owner and are required before l
 
 ### Step 1 — GitHub Environment `staging` with manual approval and secrets
 
-1. Open [Settings → Environments](https://github.com/johanUtm04/corporacion-azul-platform/settings/environments) → **New environment** → name it `staging` → **Configure environment** (the repository is public, so `Required reviewers` is available on the free plan).
-2. Enable **Required reviewers** and add `johanUtm04` (or designated reviewers). Click **Save protection rules**.
-3. Under **Environment secrets → Add secret**, create:
-   - `FTP_SERVER` (for example `tommy2.heliohost.org` — confirm the hostname from Plesk Connection Info / FileZilla; it must match the FTPS TLS certificate)
-   - `FTP_USERNAME` (dedicated FTP user)
-   - `FTP_PASSWORD`
-   - `CLOUDFLARE_API_TOKEN`
-   - `CLOUDFLARE_ACCOUNT_ID` (can also be a non-secret Environment variable if preferred)
-4. Optional (only if defaults differ from your setup): Environment variables (`Configuration variables`) for `FTP_PORT` (`21`), `FTP_REMOTE_DIR` (e.g. `/api.johanlopezrey1.helioho.st` — see Step 2), `STAGING_API_BASE_URL`, `STAGING_FRONTEND_URL`, `CLOUDFLARE_PAGES_PROJECT`.
+**Already configured via API on December 24, 2026 (verified via `GET /environments/staging`):**
+- Environment name: `staging` (link: [Settings → Environments](https://github.com/johanUtm04/corporacion-azul-platform/settings/environments)).
+- Protection rule: **Required reviewers** = `johanUtm04`, with `prevent_self_review` set to `false` (important for a solo maintainer who pushes commits themselves — otherwise GitHub prevents the triggering user from approving their own deployment). `wait_timer` = `0`.
+- Protection rule: **Deployment branches** restricted to **Selected branches** with branch pattern `staging` only (so only the `staging` branch / `refs/heads/staging` runs can deploy to this environment).
+
+**Remaining in Step 1 — add the deployment secrets yourself (values never pasted in chat):**
+
+Open [Settings → Environments → `staging` → Environment secrets](https://github.com/johanUtm04/corporacion-azul-platform/settings/environments) (select `staging` → **Environment secrets → Add secret**) and create:
+- `FTP_SERVER` (for example `tommy2.heliohost.org` — confirm the hostname from Plesk Connection Info / FileZilla; it must match the FTPS TLS certificate)
+- `FTP_USERNAME` (dedicated FTP user)
+- `FTP_PASSWORD`
+- `CLOUDFLARE_API_TOKEN`
+- `CLOUDFLARE_ACCOUNT_ID` (can also be a non-secret Environment variable under Configuration variables if preferred)
+
+Optional (only if defaults differ from your setup): **Environment variables (Configuration variables)** for `FTP_PORT` (`21`), `FTP_REMOTE_DIR` (e.g. `/api.johanlopezrey1.helioho.st` — see Step 2), `STAGING_API_BASE_URL`, `STAGING_FRONTEND_URL`, `CLOUDFLARE_PAGES_PROJECT`.
 
 ### Step 2 — Dedicated FTP user and remote path on HelioHost (FTPS port 21)
 
@@ -347,18 +357,18 @@ These steps are performed once by the repository owner and are required before l
 
 ### Step 5 — Switch Cloudflare Pages from Git auto-builds to CI/CD-controlled Wrangler
 
-Do this **before the first approved deployment on `staging`** (or immediately after it succeeds):
+Do this **before the first approved deployment on `staging`** (or immediately after it succeeds, before any further unreviewed push to `staging`):
 
-1. Cloudflare dashboard → **Workers & Pages → corporacion-azul-platform → Settings → Builds & deployments**.
-2. Under Git integration / **Automatic deployments** (production branch `staging`), disable automatic production deployments (or pause builds / disconnect Git repository if using pure Direct Upload). Keep `VITE_API_BASE_URL` environment variable documented for reference (Wrangler deploys prebuilt assets, so Pages no longer needs to run builds).
-3. If you keep the repository link for metadata, ensure Cloudflare's own build hook is not running on pushes.
+1. Cloudflare dashboard → **Workers & Pages → corporacion-azul-platform → Settings → Build** (in the Pages Git integration docs section title, `Settings → Build → Branch control`).
+2. Under **Branch control**, turn off **Enable automatic production branch deployments** and save if prompted. This stops Cloudflare from auto-building/publishing `staging` pushes to `corporacion-azul-platform.pages.dev`, allowing Wrangler (called by approved GitHub Actions runs) to be the only publisher of the staging URL. Wrangler Direct Upload is officially supported on Git-integrated Pages projects when automatic deployments are disabled this way.
+3. Optional: set **Preview branch** under Branch control to **None (Disable automatic branch deployments)** to also turn off automatic PR preview builds (otherwise PRs get harmless preview URLs and a `Cloudflare Pages` preview status check).
 
 ### Step 6 — Branch protection (recommended, optional)
 
 Once the first PR run finishes and GitHub reports the exact check names, you may protect `main` (and optionally `staging`) under **Settings → Branches → Add rule**:
 
 - Branch name pattern: `main` (repeat for `staging` only if you want to require PRs instead of allowing direct staging pushes — note: enabling "Require a pull request before merging" on `staging` will block direct pushes to `staging`).
-- Enable **Require status checks to pass before merging** and select the `Backend CI` and `Frontend CI` job checks from the real run.
+- Enable **Require status checks to pass before merging** and select the exact check contexts observed on PR #18: **`Backend CI (PHP 8.3)`** and **`Frontend CI (Node 22)`** (plus optional **`WordPress Plugins PHP Lint`**). Do not add Cloudflare Pages preview checks as required if you prefer Cloudflare not to gate code review (and ignore any `Continuous Deployment / ...` caller-qualified names — on pull requests the checks report as the standalone job names listed above).
 - Do **not** enable path filters on workflows used as required checks.
 
 ### Daily workflow for developers
@@ -410,17 +420,28 @@ Test scenario matrix:
 | Server runner (`plesk_runner.php`) | Static `token_get_all` proof of **zero** calls to `exec`, `proc_open`, `shell_exec`, `system`, `passthru`, `popen`; Deploy #1 onto existing state preserves `.env` byte-for-byte and preserves logs, uploads and session files; Deploy #2 removes stale files from previous manifest, updates modified files, adds new files and deduplicates repeated `deployId`; tampered archive fails with exit code 1 and `checksum_mismatch`, leaves live files and `.env` untouched, leaks no server paths in public JSON, and leaves no maintenance flag behind |
 | Live baseline smoke checks (read-only) | `smoke-backend.mjs` passed all 5 blocking checks against current live staging (`/up` 200, `/api/v1/ping` 200 `status: ok`, `/.env` 403 with no `APP_KEY`, `/composer.json` 403, exact CORS origin header) and observational `/api/v1/products` returned HTTP 200 in ~1.5 s. Negative timeout test with nonexistent `deployId` correctly exited `1` after timeout. `smoke-frontend.mjs` passed all 6 checks against live Pages (including bundle match `index-Bcwo0yYs.js`, JS Content-Type check, SPA routes and CORS preflight HTTP 204) |
 
-### 7.3 Remote validation status (to be updated after push and live setup)
+### 7.3 Remote validation status
 
-Per Phase 8's evidence policy, remote runs and live deployments are **not** marked complete until actually executed and observed. No run IDs or deployment results are fabricated below.
+Per Phase 8's evidence policy, remote runs and live deployments are recorded only after being actually executed and observed.
 
-| Remote validation item | Status | Evidence (fill after execution) |
+| Remote validation item | Status | Evidence |
 |---|---|---|
-| `Backend CI` and `Frontend CI` runs on `feat/ci-cd` pull request to `staging` | Pending (`git push` and PR creation not yet executed) | Run URLs / IDs, duration, test summaries — TBD |
-| Intentional CI failure gating check (verify CD does not deploy when CI fails) | Pending | Job skipped evidence — TBD (can be verified via PR with temporary failing test on branch or confirmed by `needs`/`success()` rules) |
-| Live backend CD to HelioHost staging after manual approval | Pending external setup (Steps 1–3 of Section 6) | Run URL, `release.json` `deployId`/SHA, smoke summary — TBD |
-| Live frontend CD to Cloudflare Pages via Wrangler after manual approval | Pending external setup (Steps 1, 4, 5 of Section 6) | Wrangler deployment URL, bundle hash check result — TBD |
-| Rollback / manual `workflow_dispatch` verification | Optional / pending | Run URL and result — TBD |
+| `Backend CI` and `Frontend CI` runs on `feat/ci-cd` pull request to `staging` | **Completed — Passed** (December 24, 2026) | PR [#18](https://github.com/johanUtm04/corporacion-azul-platform/pull/18) (`feat/ci-cd` → `staging`, head commit `0397ecf88a11931583982b9e44c6beb5f8223ef7`). Details in the table below. |
+| No deployment triggered by pull request | **Completed — Verified** | API query of all workflow runs during PR #18 showed only `pull_request` runs of `Backend CI` and `Frontend CI`; **zero** `Continuous Deployment` runs were created by the PR. The `Cloudflare Pages` check on PR #18 was Cloudflare's own Git-integration **PR preview** check (preview URL only), not a production/staging site update. |
+| `staging` Environment manual approval protection | **Configured via API and verified** (`GET /environments/staging`) | Environment `staging` exists with `required_reviewers` (`johanUtm04`, `prevent_self_review: false`), `wait_timer: 0`, and `branch_policy` restricting deployments to branch `staging`. 0 secrets stored at time of creation. |
+| Intentional CI failure fault-injection test | Verified structurally (`needs` + explicit `success()` + PR runs do not run CD); fault-injection commit not pushed to avoid breaking `staging` | Will be naturally exercised in practice if a future CI run fails (deploy jobs skip). |
+| Live backend CD to HelioHost staging after manual approval | Pending external setup (Step 1 secrets, Step 2 FTP user, Step 3 runner script + Plesk task) | Run URL, `release.json` `deployId`/SHA, smoke summary — to be recorded after execution. |
+| Live frontend CD to Cloudflare Pages via Wrangler after manual approval | Pending external setup (Step 1 Cloudflare secrets, Step 4 token, Step 5 Branch control) | Wrangler deployment URL, bundle hash check result — to be recorded after execution. |
+| Rollback / manual `workflow_dispatch` verification | Optional / pending first live deployment | Run URL and result — to be recorded if executed. |
+
+### 7.4 PR #18 GitHub-hosted Linux CI run details
+
+| Workflow | Run URL / ID | Result | Total wall time | Jobs and key step durations |
+|---|---|---|---|---|
+| `Frontend CI` (run #1) | [Run 51616282100](https://github.com/johanUtm04/corporacion-azul-platform/actions/runs/51616282100) | `success` (job `Frontend CI (Node 22)` — check context `Frontend CI (Node 22)`) | ~37 s (job 29 s) | Setup Node 22.23.4 (5 s), `npm ci` (3 s), `npm audit` (1 s), tests (7 s), ESLint (3 s), `npm run build` (4 s), verify `dist` (0 s), upload `frontend-dist` artifact (1 s) — all `success` |
+| `Backend CI` (run #1) | [Run 51616282204](https://github.com/johanUtm04/corporacion-azul-platform/actions/runs/51616282204) | `success` (jobs `Backend CI (PHP 8.3)` and `WordPress Plugins PHP Lint` — check contexts `Backend CI (PHP 8.3)` and `WordPress Plugins PHP Lint`) | ~43 s | `Backend CI (PHP 8.3)` job 35 s: setup PHP 8.3 + Composer 2 (3 s), `composer install` (6 s), `.env` + `key:generate` (0 s), `composer audit` (1 s), Pint `--test` (0 s), `php artisan test` with JUnit report (2 s, 54 tests / 177 assertions), PHP script lint (0 s), Python deploy script tests 5/5 (0 s), Plesk runner sandbox integration test (13 s on Linux, all 32 checks), upload JUnit artifact (1 s). `WordPress Plugins PHP Lint` job 6 s (2 files linted). |
+
+PR #18 state after first CI run: `mergeable: true`, `mergeable_state: clean`, all three workflow check-runs `success`. (Updating this documentation adds a commit to `feat/ci-cd`, which triggers a second CI run on PR #18; the final PR head run is verified before merge.)
 
 ## 8. Future Production Blueprint — `corporacionazul.com.mx` on Hostinger
 
@@ -484,13 +505,13 @@ The existing production website `corporacionazul.com.mx` remains **completely un
 
 | Task | Status |
 |---|---|
-| 9.1 Pipeline configuration | Implemented and statically validated (`actionlint` clean); remote run pending push |
-| 9.2 Backend CI | Implemented and validated locally and from a clean clone (54 Laravel tests, audits, Pint, deploy script tests, WordPress plugin lint); remote run pending push |
-| 9.3 Frontend CI | Implemented and validated locally and from a clean clone (13 tests, ESLint, build, 0 audit findings); remote run pending push |
-| 9.4 Continuous Deployment | Implemented (CI gate + manual environment approval + backend FTPS/runner + frontend Wrangler + smoke checks + rollback via `workflow_dispatch`); live deployment pending one-time external setup |
-| 9.5 Pipeline validation | Local unit, integration, negative-path, live read-only baseline and clean-clone dry run completed; GitHub Actions PR/CD run evidence pending execution |
-| 9.6 Documentation | This document prepared (`docs/deployment/09-ci-cd.md`); Section 7.3 to be updated with real remote run URLs and results |
+| 9.1 Pipeline configuration | Completed (`actionlint` clean and executed on GitHub-hosted `ubuntu-latest` runners in PR #18) |
+| 9.2 Backend CI | Completed (passed on GitHub Actions in PR #18: 54 Laravel tests / 177 assertions, `composer audit`, Pint, deploy tooling tests, WordPress plugin lint) |
+| 9.3 Frontend CI | Completed (passed on GitHub Actions in PR #18: `npm audit` 0 vulnerabilities, 13 tests, ESLint, production build, `frontend-dist` artifact) |
+| 9.4 Continuous Deployment | Workflows and `staging` Environment manual approval/branch policy configured; live deployment pending deployment secrets and external setup (Steps 1–5 of Section 6) |
+| 9.5 Pipeline validation | Local unit, integration, negative-path, live read-only baseline, clean-clone dry run and **remote PR CI runs on PR #18 completed and passed**; live CD validation pending one-time external setup and approved run |
+| 9.6 Documentation | Updated with verified PR #18 GitHub Actions run IDs, URLs, durations and check contexts; Section 7.3 live CD rows to be completed after approved staging deployment |
 
-**Conclusion:** The CI/CD workflows and deployment tooling for Phase 9 are implemented and thoroughly validated locally. No deployment has run yet and production remains unchanged. Completion of 9.5 remote validation and final closure of 9.4 requires (1) pushing `feat/ci-cd` and validating CI on a pull request to `staging`, and (2) completing the one-time GitHub Environment, FTP, Plesk and Cloudflare setup steps in Section 6 before executing an approved staging deployment.
+**Conclusion:** Phase 9 CI (`Backend CI` and `Frontend CI`) is now validated remotely on GitHub-hosted Linux runners through PR #18, and the `staging` GitHub Environment (manual approval by `johanUtm04`, branch `staging` only) is configured. No CD deployment has run yet and production remains unchanged. Final closure of live CD (9.4 and the remaining rows of 9.5) requires adding the deployment secrets, completing the one-time HelioHost FTP/Plesk runner setup and disabling automatic production branch deployments on Cloudflare Pages (Section 6), then merging to `staging` and approving the first controlled staging deployment.
 
-**Next step:** Push `feat/ci-cd`, open a PR to `staging` to run `Backend CI` and `Frontend CI` on GitHub-hosted Linux runners, complete Section 6 setup, then merge to `staging` and approve the first controlled staging deployment.
+**Next step:** Complete the remaining items of Section 6 (secrets, FTP user, Plesk `deploy-runner.php` task, Cloudflare token, Branch control toggle), merge PR #18 to `staging` once CI on the final head commit passes, and click **Approve and deploy** when the first `Continuous Deployment` run pauses at Environment `staging`.
