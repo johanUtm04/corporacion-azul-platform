@@ -78,13 +78,13 @@ function ItemIcon({ name }: { name: ContactItem['icon'] }) {
   )
 }
 
-function renderContent(item: ContactItem): ReactNode {
+function ItemContent({ item }: { item: ContactItem }): ReactNode {
   return (
     <>
-      <span className="top-contact-icon">
+      <span className="top-contact-icon" aria-hidden="true">
         <ItemIcon name={item.icon} />
       </span>
-      <span className="top-contact-label">
+      <span className="top-contact-label" aria-hidden="true">
         <span className="top-contact-full">{item.fullText}</span>
         <span className="top-contact-short">{item.shortText}</span>
       </span>
@@ -92,22 +92,20 @@ function renderContent(item: ContactItem): ReactNode {
   )
 }
 
-function InteractiveItem({ item }: { item: ContactItem }) {
+function SegmentLink({ item, focusable }: { item: ContactItem; focusable: boolean }) {
+  const tabIndex = focusable ? undefined : -1
+
   if (item.kind === 'route') {
     return (
-      <Link to={item.href} className="top-contact-item" aria-label={item.ariaLabel}>
-        <span aria-hidden="true" className="top-contact-inner">
-          {renderContent(item)}
-        </span>
+      <Link to={item.href} className="top-contact-item" aria-label={item.ariaLabel} tabIndex={tabIndex}>
+        <ItemContent item={item} />
       </Link>
     )
   }
 
   return (
-    <a href={item.href} className="top-contact-item" aria-label={item.ariaLabel}>
-      <span aria-hidden="true" className="top-contact-inner">
-        {renderContent(item)}
-      </span>
+    <a href={item.href} className="top-contact-item" aria-label={item.ariaLabel} tabIndex={tabIndex}>
+      <ItemContent item={item} />
     </a>
   )
 }
@@ -116,31 +114,19 @@ export default function TopContactBar() {
   return (
     <div className="top-contact-bar" role="region" aria-label="Información rápida de contacto">
       <div className="top-contact-bar-track">
-        {/* First half: only the first set of items is focusable by keyboard and read by screen readers */}
-        <div className="top-contact-group">
-          {Array.from({ length: COPIES_PER_HALF }, (_, copyIndex) =>
-            contactItems.map((item) => (
-              <span className="top-contact-segment" key={`${copyIndex}-${item.key}`} aria-hidden={copyIndex > 0 ? 'true' : undefined}>
-                {copyIndex === 0 ? <InteractiveItem item={item} /> : <span className="top-contact-item" aria-hidden="true">{renderContent(item)}</span>}
-                <span className="top-contact-sep" aria-hidden="true" />
-              </span>
-            )),
-          )}
-        </div>
-
-        {/* Second half: exact visual duplicate for seamless -50% looping, fully hidden from assistive tech */}
-        <div className="top-contact-group" aria-hidden="true">
-          {Array.from({ length: COPIES_PER_HALF }, (_, copyIndex) =>
-            contactItems.map((item) => (
-              <span className="top-contact-segment" key={`clone-${copyIndex}-${item.key}`}>
-                <span className="top-contact-item">
-                  {renderContent(item)}
+        {/* Two identical halves for a seamless -50% loop; every visible item is clickable */}
+        {[0, 1].map((halfIndex) => (
+          <div className="top-contact-group" key={halfIndex}>
+            {Array.from({ length: COPIES_PER_HALF }, (_, copyIndex) =>
+              contactItems.map((item) => (
+                <span className="top-contact-segment" key={`${halfIndex}-${copyIndex}-${item.key}`}>
+                  <SegmentLink item={item} focusable={halfIndex === 0 && copyIndex === 0} />
+                  <span className="top-contact-sep" aria-hidden="true" />
                 </span>
-                <span className="top-contact-sep" aria-hidden="true" />
-              </span>
-            )),
-          )}
-        </div>
+              )),
+            )}
+          </div>
+        ))}
       </div>
     </div>
   )
