@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import os
 import posixpath
+import re
 import ssl
 import sys
 import tempfile
@@ -59,9 +60,38 @@ def connect_ftps(host: str, port: int, user: str, password: str) -> FTP_TLS:
     return ftp
 
 
+def normalize_host_and_port(raw_host: str, raw_port: str) -> tuple[str, int]:
+    """Accept a bare hostname (or tolerate pasted URL scheme / trailing slash) safely."""
+    host = raw_host.strip()
+    lowered = host.lower()
+    for scheme in ("ftps://", "ftp://"):
+        if lowered.startswith(scheme):
+            host = host[len(scheme):]
+            break
+    # Strip any path suffix if a URL-like value was pasted (e.g. host.example.com/path).
+    host = host.split("/")[0].strip()
+
+    port_str = raw_port.strip()
+    if ":" in host:
+        candidate_host, _, candidate_port = host.rpartition(":")
+        if not port_str and candidate_port.isdigit():
+            host = candidate_host
+            port_str = candidate_port
+
+    if not host or not re.fullmatch(r"[A-Za-z0-9.-]+", host) or ".." in host:
+        raise SystemExit(
+            "Invalid FTP_SERVER hostname: must be a plain hostname such as tommy2.heliohost.org "
+            "(no https://, paths, internal spaces, or special characters)."
+        )
+
+    port = int(port_str or "21")
+    if port < 1 or port > 65535:
+        raise SystemExit(f"Invalid FTP_PORT value: {port}")
+    return host, port
+
+
 def main() -> None:
-    host = env_required("FTP_SERVER")
-    port = int(os.environ.get("FTP_PORT", "21").strip() or "21")
+    host, port = normalize_host_and_port(env_required("FTP_SERVER"), os.environ.get("FTP_PORT", ""))
     user = env_required("FTP_USERNAME")
     password = env_required("FTP_PASSWORD")
     remote_dir = os.environ.get("FTP_REMOTE_DIR", ".").strip() or "."

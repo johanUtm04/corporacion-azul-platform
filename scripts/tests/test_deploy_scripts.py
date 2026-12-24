@@ -357,5 +357,27 @@ class UploadFtpsTests(unittest.TestCase):
         self.assertFalse(any(c[0] == "storbinary" and ".trigger" in c[1] for c in fake.calls), "Trigger must never be sent after size mismatch!")
 
 
+class HostNormalizationTests(unittest.TestCase):
+    def test_plain_hostname_defaults_to_port_21(self):
+        self.assertEqual(upload_ftps.normalize_host_and_port("tommy2.heliohost.org", ""), ("tommy2.heliohost.org", 21))
+
+    def test_tolerates_surrounding_whitespace_scheme_and_trailing_slash(self):
+        self.assertEqual(
+            upload_ftps.normalize_host_and_port("  ftps://tommy2.heliohost.org/ \n", " 21 "),
+            ("tommy2.heliohost.org", 21),
+        )
+        self.assertEqual(
+            upload_ftps.normalize_host_and_port("ftp://tommy2.heliohost.org:2121", ""),
+            ("tommy2.heliohost.org", 2121),
+        )
+
+    def test_rejects_invalid_host_characters_and_bad_ports(self):
+        for bad in ["", "bad host.com", "host with space", "host:abc", "..", "host..evil"]:
+            with self.assertRaises(SystemExit, msg=f"Expected rejection for {bad!r}"):
+                upload_ftps.normalize_host_and_port(bad, "")
+        with self.assertRaises(SystemExit):
+            upload_ftps.normalize_host_and_port("tommy2.heliohost.org", "99999")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
