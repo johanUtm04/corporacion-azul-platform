@@ -61,8 +61,17 @@ def connect_ftps(host: str, port: int, user: str, password: str) -> FTP_TLS:
 
 
 def normalize_host_and_port(raw_host: str, raw_port: str) -> tuple[str, int]:
-    """Accept a bare hostname (or tolerate pasted URL scheme / trailing slash) safely."""
+    """Accept a bare hostname and tolerate common paste wrappers safely."""
     host = raw_host.strip()
+
+    # Strip accidental KEY= prefix (e.g. pasting 'FTP_SERVER=tommy2.heliohost.org').
+    if "=" in host and host.split("=", 1)[0].strip().upper() in ("FTP_SERVER", "HOST", "FTP_HOST"):
+        host = host.split("=", 1)[1].strip()
+
+    # Strip surrounding quotes and whitespace (possibly nested e.g. '"ftp://host"').
+    for _ in range(3):
+        host = host.strip().strip("\"'").strip()
+
     lowered = host.lower()
     for scheme in ("ftps://", "ftp://"):
         if lowered.startswith(scheme):
@@ -79,9 +88,23 @@ def normalize_host_and_port(raw_host: str, raw_port: str) -> tuple[str, int]:
             port_str = candidate_port
 
     if not host or not re.fullmatch(r"[A-Za-z0-9.-]+", host) or ".." in host:
+        issues = []
+        if "_" in host:
+            issues.append("underscore '_'")
+        if "=" in host:
+            issues.append("'=' sign")
+        if "@" in host:
+            issues.append("'@' sign")
+        if re.search(r"\s", host):
+            issues.append("internal whitespace")
+        if '"' in host or "'" in host:
+            issues.append("unpaired quote characters")
+        if any(ord(ch) > 127 for ch in host):
+            issues.append("non-ASCII characters (e.g. full-width dots)")
+        detail = ", ".join(issues) if issues else f"length={len(host)}"
         raise SystemExit(
-            "Invalid FTP_SERVER hostname: must be a plain hostname such as tommy2.heliohost.org "
-            "(no https://, paths, internal spaces, or special characters)."
+            f"Invalid FTP_SERVER hostname ({detail}). Expected a plain hostname like tommy2.heliohost.org "
+            "(letters, digits, dots, hyphens only; no quotes or extra text)."
         )
 
     port = int(port_str or "21")

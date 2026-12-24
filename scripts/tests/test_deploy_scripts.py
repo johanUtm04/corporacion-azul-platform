@@ -371,10 +371,26 @@ class HostNormalizationTests(unittest.TestCase):
             ("tommy2.heliohost.org", 2121),
         )
 
+    def test_tolerates_surrounding_quotes_and_key_equals_prefix(self):
+        self.assertEqual(
+            upload_ftps.normalize_host_and_port('"tommy2.heliohost.org"', ""),
+            ("tommy2.heliohost.org", 21),
+        )
+        self.assertEqual(
+            upload_ftps.normalize_host_and_port("FTP_SERVER=ftp://tommy2.heliohost.org/ ", ""),
+            ("tommy2.heliohost.org", 21),
+        )
+
     def test_rejects_invalid_host_characters_and_bad_ports(self):
-        for bad in ["", "bad host.com", "host with space", "host:abc", "..", "host..evil"]:
+        for bad in ["", "bad host.com", "host with space", "host:abc", "..", "host..evil", "under_score.com"]:
             with self.assertRaises(SystemExit, msg=f"Expected rejection for {bad!r}"):
                 upload_ftps.normalize_host_and_port(bad, "")
+        # Error output must never include the secret value itself.
+        try:
+            upload_ftps.normalize_host_and_port("super_secret_host!!@xyz.com", "")
+            self.fail("Expected SystemExit")
+        except SystemExit as exc:
+            self.assertNotIn("super_secret_host", str(exc.code))
         with self.assertRaises(SystemExit):
             upload_ftps.normalize_host_and_port("tommy2.heliohost.org", "99999")
 
