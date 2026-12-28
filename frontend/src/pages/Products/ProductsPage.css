@@ -2,6 +2,18 @@
    CORPORACIÓN AZUL — PRODUCT CATALOG
    ========================================== */
 
+/* Scoped header typography for /productos only (keeps other catalog-* pages unchanged) */
+
+.products-catalog-page .section-eyebrow.catalog-eyebrow {
+  font-size: 0.88rem;
+}
+
+.products-catalog-page .catalog-description {
+  max-width: 620px;
+  font-size: 1.16rem;
+  line-height: 1.65;
+}
+
 /* Empty search results */
 
 .catalog-empty {

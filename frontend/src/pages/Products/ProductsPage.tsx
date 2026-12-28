@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import './ProductsPage.css'
 import { useSearchParams } from 'react-router'
 import SectionLoader from '../../components/ui/SectionLoader/SectionLoader'
+import SectionEyebrow from '../../components/ui/SectionEyebrow/SectionEyebrow'
 import {
   getProducts,
   getProductFilters,
@@ -191,10 +192,10 @@ useEffect(() => {
     selectedCategory !== null
 
   return (
-    <section className="catalog-page">
-      <span className="catalog-eyebrow">
+    <section className="catalog-page products-catalog-page">
+      <SectionEyebrow className="catalog-eyebrow">
         NUESTRO CATÁLOGO
-      </span>
+      </SectionEyebrow>
 
       <h1>Productos</h1>
 

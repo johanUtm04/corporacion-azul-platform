@@ -1,3 +1,15 @@
+/* Scoped header typography for /marcas only (keeps other catalog-* pages unchanged) */
+
+.brands-catalog-page .section-eyebrow.catalog-eyebrow {
+  font-size: 0.88rem;
+}
+
+.brands-catalog-page .catalog-description {
+  max-width: 620px;
+  font-size: 1.16rem;
+  line-height: 1.65;
+}
+
 .brands-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
