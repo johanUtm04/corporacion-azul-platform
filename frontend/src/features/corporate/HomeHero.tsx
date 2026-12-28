@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import SectionEyebrow from '../../components/ui/SectionEyebrow/SectionEyebrow'
 import './HomeHero.css'
 
 export default function HomeHero() {
@@ -19,7 +20,9 @@ export default function HomeHero() {
 
       <div className="home-hero-inner">
         <div className="home-hero-content">
-          <span className="home-hero-eyebrow">CORPORACIÓN AZUL</span>
+          <SectionEyebrow className="home-hero-eyebrow">
+            CORPORACIÓN AZUL
+          </SectionEyebrow>
 
           <h1 id="home-hero-title">
             Materiales para la construcción

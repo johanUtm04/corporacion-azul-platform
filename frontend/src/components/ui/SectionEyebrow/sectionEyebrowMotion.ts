@@ -1,4 +1,4 @@
-export function shouldAnimateBrandDivider(
+export function shouldAnimateEyebrowLine(
   prefersReducedMotion: boolean,
   supportsIntersectionObserver: boolean
 ): boolean {

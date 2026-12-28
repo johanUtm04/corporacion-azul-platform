@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
-import { shouldAnimateBrandDivider } from './brandDividerMotion'
-import './BrandDivider.css'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { shouldAnimateEyebrowLine } from './sectionEyebrowMotion'
+import './SectionEyebrow.css'
 
-interface BrandDividerProps {
-  variant?: 'seam' | 'footer'
+interface SectionEyebrowProps {
+  children: ReactNode
+  className?: string
 }
 
 function getMotionPreferences() {
@@ -16,11 +17,11 @@ function getMotionPreferences() {
     typeof window !== 'undefined' &&
     typeof window.IntersectionObserver === 'function'
 
-  return shouldAnimateBrandDivider(prefersReducedMotion, supportsIntersectionObserver)
+  return shouldAnimateEyebrowLine(prefersReducedMotion, supportsIntersectionObserver)
 }
 
-export default function BrandDivider({ variant = 'seam' }: BrandDividerProps) {
-  const rootRef = useRef<HTMLDivElement>(null)
+export default function SectionEyebrow({ children, className = '' }: SectionEyebrowProps) {
+  const rootRef = useRef<HTMLSpanElement>(null)
   const [armed] = useState(getMotionPreferences)
   const [visible, setVisible] = useState(false)
 
@@ -42,7 +43,7 @@ export default function BrandDivider({ variant = 'seam' }: BrandDividerProps) {
           observer.disconnect()
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.4 }
     )
 
     const handleMotionChange = (event: MediaQueryListEvent) => {
@@ -62,13 +63,12 @@ export default function BrandDivider({ variant = 'seam' }: BrandDividerProps) {
   }, [armed])
 
   return (
-    <div
+    <span
       ref={rootRef}
-      className={`brand-divider brand-divider--${variant}${armed ? ' is-armed' : ''}${visible ? ' is-visible' : ''}`}
-      aria-hidden="true"
+      className={`section-eyebrow${className ? ` ${className}` : ''}${armed ? ' is-armed' : ''}${visible ? ' is-visible' : ''}`}
     >
-      <span className="brand-divider-bar brand-divider-bar--blue" />
-      <span className="brand-divider-bar brand-divider-bar--red" />
-    </div>
+      <span className="section-eyebrow-text">{children}</span>
+      <span className="section-eyebrow-line" aria-hidden="true" />
+    </span>
   )
 }

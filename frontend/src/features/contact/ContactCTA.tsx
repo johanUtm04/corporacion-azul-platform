@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import SectionEyebrow from '../../components/ui/SectionEyebrow/SectionEyebrow'
 import './ContactCTA.css'
 
 export default function ContactCTA() {
@@ -21,9 +22,9 @@ export default function ContactCTA() {
       <div className="contact-cta-overlay" aria-hidden="true" />
 
       <div className="contact-cta-content">
-        <span className="contact-cta-eyebrow">
+        <SectionEyebrow className="contact-cta-eyebrow">
           ESTAMOS PARA AYUDARTE
-        </span>
+        </SectionEyebrow>
 
         <h2 id="contact-cta-title">
           Tu próximo proyecto
