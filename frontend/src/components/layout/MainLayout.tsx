@@ -3,6 +3,7 @@ import Header from './Header'
 import Footer from './Footer'
 import ScrollToTop from './ScrollToTop'
 import WhatsAppFloat from './WhatsAppFloat'
+import DevelopmentNotice from './DevelopmentNotice'
 
 export default function MainLayout() {
   return (
@@ -16,6 +17,7 @@ export default function MainLayout() {
 
       <Footer />
       <WhatsAppFloat />
+      <DevelopmentNotice />
     </div>
   )
 }
