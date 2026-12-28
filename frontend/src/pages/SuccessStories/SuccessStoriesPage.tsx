@@ -1,14 +1,15 @@
 ﻿import { Link } from 'react-router'
+import SectionEyebrow from '../../components/ui/SectionEyebrow/SectionEyebrow'
 import './SuccessStoriesPage.css'
 export default function SuccessStoriesPage() {
   return (
     <section
-      className="catalog-page"
+      className="catalog-page success-stories-catalog-page"
       aria-labelledby="success-stories-title"
     >
-      <span className="catalog-eyebrow">
+      <SectionEyebrow className="catalog-eyebrow">
         NUESTROS PROYECTOS
-      </span>
+      </SectionEyebrow>
 
       <h1 id="success-stories-title">
         Casos de éxito
