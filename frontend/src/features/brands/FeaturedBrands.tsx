@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import SectionEyebrow from '../../components/ui/SectionEyebrow/SectionEyebrow'
 import './FeaturedBrands.css'
 
 interface FeaturedBrand {
@@ -62,9 +63,9 @@ export default function FeaturedBrands() {
     >
       <div className="featured-brands-header">
         <div>
-          <span className="featured-brands-eyebrow">
+          <SectionEyebrow className="featured-brands-eyebrow">
             NUESTRO PORTAFOLIO
-          </span>
+          </SectionEyebrow>
 
           <h2 id="featured-brands-title">
             Marcas que acompañan
