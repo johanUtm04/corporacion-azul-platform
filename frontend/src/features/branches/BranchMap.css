@@ -1,18 +1,32 @@
+/* ==========================================
+   CORPORACIÓN AZUL — BRANCH LOCATOR STYLES
+   ========================================== */
+
+/* Map container */
+
 .branch-map-wrapper {
   width: 100%;
+  height: 600px;
+  display: flex;
+  flex-direction: column;
   border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border-radius: 4px;
   overflow: hidden;
+  background: #eef4fb;
+  box-shadow: var(--shadow-sm);
+  scroll-margin-top: 130px;
 }
 
 .branch-map {
   width: 100%;
-  height: 520px;
+  flex: 1;
+  min-height: 0;
   z-index: 1;
+  font-family: var(--font-family-base);
 }
 
 .branch-map-popup {
-  min-width: 180px;
+  min-width: 185px;
   font-family: 'Mulish', sans-serif;
 }
 
@@ -20,39 +34,65 @@
   display: block;
   color: #103b70;
   font-size: 15px;
+  font-weight: 800;
 }
 
 .branch-map-popup p {
-  margin: 8px 0;
+  margin: 8px 0 6px;
   color: #475569;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .branch-map-popup span {
   display: block;
   font-size: 12px;
+  font-weight: 700;
   color: #64748b;
 }
 
 .branch-map-popup a {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   margin-top: 12px;
   color: #c92f3b;
   font-weight: 800;
+  font-size: 13px;
   text-decoration: none;
 }
 
-@media (max-width: 768px) {
-  .branch-map {
+.branch-map-popup a:hover {
+  text-decoration: underline;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 4px;
+  box-shadow: var(--shadow-md);
+}
+
+@media (max-width: 900px) {
+  .branch-map-wrapper {
     height: 380px;
   }
+}
+
+/* Unified controls bar (search + state select + nearby) */
+
+.branch-controls-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 20px;
+  margin: 28px 0 0;
 }
 
 .branch-search {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-width: 450px;
-  margin: 24px 0;
+  max-width: none;
+  margin: 0;
 }
 
 .branch-search label {
@@ -63,10 +103,22 @@
 
 .branch-search input {
   width: 100%;
+  min-height: 50px;
   padding: 14px 16px;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
+  color: var(--color-heading);
+  background: #ffffff;
+  border: 1px solid #dbe3ec;
+  border-radius: 4px;
   font: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.branch-search input::placeholder {
+  color: #8494a6;
+}
+
+.branch-search input:hover {
+  border-color: #b8c9dc;
 }
 
 .branch-search input:focus-visible {
@@ -74,15 +126,12 @@
   outline-offset: 2px;
 }
 
-
-/* Filtro de sucursales por estado */
-
 .branch-filter {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-width: 450px;
-  margin: 20px 0 24px;
+  max-width: none;
+  margin: 0;
 }
 
 .branch-filter label {
@@ -95,14 +144,11 @@
   width: 100%;
   min-height: 50px;
   padding: 12px 16px;
-
   font: inherit;
   color: #103b70;
   background: #ffffff;
-
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-
+  border: 1px solid #dbe3ec;
+  border-radius: 4px;
   cursor: pointer;
   transition: border-color 0.2s ease;
 }
@@ -116,126 +162,38 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 640px) {
-  .branch-filter,
-  .branch-search {
-    max-width: 100%;
-  }
-}
-
-
-/* Distribución del localizador */
-
-.branch-locator-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(290px, 1fr);
-  gap: 24px;
-  align-items: start;
-  margin-top: 24px;
-}
-
-.branch-locator-layout > * {
-  min-width: 0;
-}
-
-/* Lista de sucursales */
-
-.branch-list {
-  max-height: 520px;
-  overflow-y: auto;
-  padding: 24px;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  background: #fff;
-}
-
-.branch-list h2 {
-  font-size: 20px;
-  color: #103b70;
-  margin: 0 0 20px;
-}
-
-.branch-list-item {
-  padding: 18px 0;
-  border-bottom: 1px solid #e2e8f0;
-}
-
-.branch-list-item h3 {
-  margin: 0 0 8px;
-  font-size: 16px;
-  color: #092749;
-}
-
-.branch-list-item p {
-  margin: 0 0 8px;
-  color: #64748b;
-}
-
-.branch-list-item span {
-  font-size: 12px;
-  color: #64748b;
-}
-
-.branch-list-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-top: 14px;
-}
-
-.branch-list-actions button,
-.branch-list-actions a {
-  font: inherit;
-  font-size: 13px;
-  font-weight: 800;
-  color: #103b70;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.branch-list-actions button:hover,
-.branch-list-actions a:hover {
-  color: #c92f3b;
-}
-
-.branch-list-empty {
-  padding: 24px;
-  color: #64748b;
-}
-
-@media (max-width: 900px) {
-  .branch-locator-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .branch-list {
-    max-height: 400px;
-  }
-}
+/* Geolocation buttons inside bar */
 
 .branch-nearby {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin: 20px 0;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
 }
 
 .branch-nearby button {
-  padding: 13px 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 12px 20px;
   background: #103b70;
   color: #ffffff;
-  border: none;
-  border-radius: 6px;
+  border: 1px solid #103b70;
+  border-radius: 4px;
   font: inherit;
   font-size: 14px;
   font-weight: 800;
+  white-space: nowrap;
   cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .branch-nearby button:hover:not(:disabled) {
   background: #092749;
+  border-color: #092749;
 }
 
 .branch-nearby button:disabled {
@@ -251,6 +209,7 @@
 
 .branch-nearby .branch-nearby-clear:hover {
   background: #f1f5f9;
+  border-color: #b8c9dc;
 }
 
 .branch-nearby button:focus-visible {
@@ -258,9 +217,369 @@
   outline-offset: 3px;
 }
 
-.branch-list-item .branch-list-distance {
-  margin: 8px 0;
+.branch-location-error {
+  margin: 14px 0 0;
+  color: var(--color-accent);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.branch-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 18px 0 0;
+  color: #526477;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.branch-status::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+/* Locator 2-column layout: map + scrollable panel with fixed heading */
+
+.branch-locator-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(330px, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 16px;
+}
+
+.branch-locator-layout > * {
+  min-width: 0;
+}
+
+.branch-list-panel {
+  display: flex;
+  flex-direction: column;
+  height: 600px;
+  max-height: 600px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.branch-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  padding: 18px 20px;
+  background: #ffffff;
+  border-bottom: 2px solid #103b70;
+}
+
+.branch-list-header h2 {
+  margin: 0;
   color: #103b70;
-  font-size: 13px;
+  font-size: 1.15rem;
   font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.branch-list-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 26px;
+  padding: 0 8px;
+  background: #eef4fb;
+  color: #103b70;
+  border-radius: 3px;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.branch-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 14px 14px;
+  scrollbar-width: thin;
+  scrollbar-color: #c2d2e4 transparent;
+}
+
+.branch-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.branch-list::-webkit-scrollbar-thumb {
+  background: #c2d2e4;
+  border-radius: 3px;
+}
+
+.branch-list-items {
+  animation: branchListFadeIn 320ms ease-out both;
+}
+
+@keyframes branchListFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Branch cards inside panel */
+
+.branch-card {
+  position: relative;
+  padding: 16px 16px 15px;
+  margin: 6px 0;
+  background: #ffffff;
+  border: 1px solid #e7ecf1;
+  border-left: 3px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.branch-card:hover {
+  border-color: #b8c9dc;
+  border-left-color: #103b70;
+  box-shadow: var(--shadow-sm);
+}
+
+.branch-card.is-selected {
+  background: #f2f7fd;
+  border-color: #9db9dc;
+  border-left-color: #103b70;
+}
+
+/* Small red signature bar on bottom-left of selected card */
+.branch-card.is-selected::after {
+  content: '';
+  position: absolute;
+  left: -1px;
+  bottom: -1px;
+  width: 46px;
+  height: 3px;
+  background: var(--color-accent);
+  border-radius: 0 0 0 3px;
+}
+
+.branch-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 10px;
+}
+
+.branch-card-top h3 {
+  margin: 0;
+  color: #092749;
+  font-size: 1.04rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.branch-card.is-selected .branch-card-top h3 {
+  color: var(--color-primary);
+}
+
+.branch-card-state {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  color: #103b70;
+  background: #edf4fc;
+  border-radius: 3px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.branch-card-location-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 9px;
+  color: #c92f3b;
+}
+
+.branch-card-location-wrap svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.branch-card-location {
+  margin: 0;
+  color: #526477;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.branch-card-distance {
+  margin: 7px 0 0 22px;
+  color: #103b70;
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.branch-list-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin-top: 13px;
+  padding-top: 11px;
+  border-top: 1px solid #edf1f6;
+}
+
+.branch-map-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #103b70;
+  background: #eef4fb;
+  border: 1px solid #d7e4f3;
+  border-radius: 3px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.branch-map-btn:hover {
+  background: #103b70;
+  color: #ffffff;
+  border-color: #103b70;
+}
+
+.branch-map-btn.is-active {
+  background: #103b70;
+  color: #ffffff;
+  border-color: #103b70;
+}
+
+.branch-directions-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #103b70;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.branch-directions-link:hover {
+  color: #c92f3b;
+}
+
+.branch-map-btn:focus-visible,
+.branch-directions-link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.branch-list-empty {
+  margin: 0;
+  padding: 28px 22px;
+  color: #64748b;
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+/* Responsive locator */
+
+@media (max-width: 1100px) {
+  .branch-controls-bar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .branch-nearby {
+    grid-column: 1 / -1;
+  }
+
+  .branch-locator-layout {
+    grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
+    gap: 18px;
+  }
+}
+
+@media (max-width: 900px) {
+  .branch-locator-layout {
+    grid-template-columns: 1fr;
+  }
+
+  /* No nested scroll trap on mobile: cards flow naturally with page scroll */
+  .branch-list-panel {
+    height: auto;
+    max-height: none;
+  }
+
+  .branch-list {
+    overflow-y: visible;
+  }
+
+  .branch-list-items {
+    padding: 4px 4px 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .branch-controls-bar {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 22px;
+  }
+
+  .branch-nearby {
+    grid-column: auto;
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .branch-nearby button {
+    width: 100%;
+  }
+
+  .branch-list-header {
+    padding: 16px;
+  }
+
+  .branch-card {
+    padding: 15px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .branch-list-items {
+    animation: none;
+  }
+
+  .branch-card,
+  .branch-map-btn,
+  .branch-directions-link,
+  .branch-search input,
+  .branch-filter select,
+  .branch-nearby button {
+    transition: none;
+  }
 }

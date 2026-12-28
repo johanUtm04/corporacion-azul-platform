@@ -1,0 +1,11 @@
+/* Scoped header typography for /sucursales only (keeps other catalog-* pages unchanged) */
+
+.branches-locator-page .section-eyebrow.catalog-eyebrow {
+  font-size: 0.88rem;
+}
+
+.branches-locator-page .catalog-description {
+  max-width: 620px;
+  font-size: 1.16rem;
+  line-height: 1.65;
+}

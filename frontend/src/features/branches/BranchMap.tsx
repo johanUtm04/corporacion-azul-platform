@@ -4,18 +4,22 @@ import {
   CircleMarker,
   Popup,
 } from 'react-leaflet'
+import { useEffect, useRef } from 'react'
+import { useMap } from 'react-leaflet'
+import type { CircleMarker as LeafletCircleMarker } from 'leaflet'
 
 import 'leaflet/dist/leaflet.css'
 import './BranchMap.css'
 
 import type { Branch } from './branches'
-
-import { useEffect } from 'react'
-import { useMap } from 'react-leaflet'
+import { getBranchMarkerStyle, getStateDisplayName } from './branchPresentation'
 
 interface BranchMapProps {
   branches: Branch[]
   selectedBranch: Branch | null
+  hoveredBranchId?: string | null
+  onSelect?: (branch: Branch) => void
+  onHoverBranch?: (branchId: string | null) => void
 }
 
 function MapViewport({
@@ -62,9 +66,78 @@ function MapViewport({
   return null
 }
 
+interface BranchMarkerProps {
+  branch: Branch
+  isSelected: boolean
+  isHovered: boolean
+  onSelect?: (branch: Branch) => void
+  onHoverBranch?: (branchId: string | null) => void
+}
+
+function BranchMarker({
+  branch,
+  isSelected,
+  isHovered,
+  onSelect,
+  onHoverBranch,
+}: BranchMarkerProps) {
+  const markerRef = useRef<LeafletCircleMarker | null>(null)
+  const style = getBranchMarkerStyle({ isSelected, isHovered })
+
+  useEffect(() => {
+    const marker = markerRef.current
+    if (!marker) return
+
+    if (isSelected) {
+      marker.bringToFront()
+      marker.openPopup()
+    }
+  }, [isSelected])
+
+  return (
+    <CircleMarker
+      ref={markerRef}
+      center={[branch.lat, branch.lng]}
+      radius={style.radius}
+      pathOptions={{
+        color: style.color,
+        weight: style.weight,
+        fillColor: style.fillColor,
+        fillOpacity: style.fillOpacity,
+      }}
+      eventHandlers={{
+        click: () => onSelect?.(branch),
+        mouseover: () => onHoverBranch?.(branch.id),
+        mouseout: () => onHoverBranch?.(null),
+      }}
+    >
+      <Popup>
+        <div className="branch-map-popup">
+          <strong>{branch.name}</strong>
+
+          <p>{branch.location}</p>
+
+          <span>{getStateDisplayName(branch.state)}</span>
+
+          <a
+            href={`https://www.google.com/maps/dir/?api=1&destination=${branch.lat},${branch.lng}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Cómo llegar ↗
+          </a>
+        </div>
+      </Popup>
+    </CircleMarker>
+  )
+}
+
 export default function BranchMap({
   branches,
   selectedBranch,
+  hoveredBranchId = null,
+  onSelect,
+  onHoverBranch,
 }: BranchMapProps) {
   return (
     <div className="branch-map-wrapper">
@@ -83,35 +156,14 @@ export default function BranchMap({
           selectedBranch={selectedBranch}
         />
         {branches.map((branch) => (
-          <CircleMarker
+          <BranchMarker
             key={branch.id}
-            center={[branch.lat, branch.lng]}
-            radius={7}
-            pathOptions={{
-              color: '#ffffff',
-              weight: 2,
-              fillColor: '#c92f3b',
-              fillOpacity: 1,
-            }}
-          >
-            <Popup>
-              <div className="branch-map-popup">
-                <strong>{branch.name}</strong>
-
-                <p>{branch.location}</p>
-
-                <span>{branch.state}</span>
-
-                <a
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${branch.lat},${branch.lng}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Cómo llegar ↗
-                </a>
-              </div>
-            </Popup>
-          </CircleMarker>
+            branch={branch}
+            isSelected={selectedBranch?.id === branch.id}
+            isHovered={hoveredBranchId === branch.id}
+            onSelect={onSelect}
+            onHoverBranch={onHoverBranch}
+          />
         ))}
       </MapContainer>
     </div>

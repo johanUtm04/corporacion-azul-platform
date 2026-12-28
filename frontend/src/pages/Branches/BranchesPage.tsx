@@ -4,11 +4,17 @@ import BranchMap from '../../features/branches/BranchMap'
 import BranchSearch from '../../features/branches/BranchSearch'
 import BranchFilters from '../../features/branches/BranchFilters'
 import BranchList from '../../features/branches/BranchList'
+import SectionEyebrow from '../../components/ui/SectionEyebrow/SectionEyebrow'
 
 import {
   branches,
   type Branch,
 } from '../../features/branches/branches'
+import {
+  getBranchesSummary,
+  getScrollBehavior,
+} from '../../features/branches/branchPresentation'
+import './BranchesPage.css'
 
 interface Coordinates {
   lat: number
@@ -23,6 +29,14 @@ function normalize(text: string) {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+}
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
 }
 
 // Distancia aproximada en línea recta (Haversine).
@@ -54,6 +68,8 @@ export default function BranchesPage() {
   const [selectedState, setSelectedState] = useState('')
   const [selectedBranch, setSelectedBranch] =
     useState<Branch | null>(null)
+  const [hoveredBranchId, setHoveredBranchId] =
+    useState<string | null>(null)
 
   const [userLocation, setUserLocation] =
     useState<Coordinates | null>(null)
@@ -99,6 +115,19 @@ export default function BranchesPage() {
     setSelectedState(value)
     setUserLocation(null)
     setSelectedBranch(null)
+  }
+
+  function handleSelectBranch(branch: Branch) {
+    setSelectedBranch(branch)
+
+    // On narrow screens the map sits above the list: bring it into view on select.
+    if (typeof window !== 'undefined' && window.innerWidth <= 900) {
+      const mapElement = document.querySelector('.branch-map-wrapper')
+      mapElement?.scrollIntoView({
+        behavior: getScrollBehavior(prefersReducedMotion()),
+        block: 'start',
+      })
+    }
   }
 
   function handleNearbySearch() {
@@ -147,14 +176,23 @@ export default function BranchesPage() {
     setLocationError(null)
   }
 
+  const summaryText = getBranchesSummary({
+    filteredCount: filteredBranches.length,
+    totalCount: branches.length,
+    stateCount: states.length,
+    selectedState,
+    hasSearch: search.trim() !== '',
+    userLocationActive: userLocation !== null,
+  })
+
   return (
     <section
-      className="catalog-page"
+      className="catalog-page branches-locator-page"
       aria-labelledby="branches-title"
     >
-      <span className="catalog-eyebrow">
+      <SectionEyebrow className="catalog-eyebrow">
         NUESTRA COBERTURA
-      </span>
+      </SectionEyebrow>
 
       <h1 id="branches-title">Sucursales</h1>
 
@@ -163,69 +201,85 @@ export default function BranchesPage() {
         y conoce nuestras ubicaciones.
       </p>
 
-      <BranchSearch
-        value={search}
-        onChange={handleSearch}
-      />
+      <div className="branch-controls-bar">
+        <BranchSearch
+          value={search}
+          onChange={handleSearch}
+        />
 
-      <BranchFilters
-        states={states}
-        selectedState={selectedState}
-        onStateChange={handleStateChange}
-      />
+        <BranchFilters
+          states={states}
+          selectedState={selectedState}
+          onStateChange={handleStateChange}
+        />
 
-      <div className="branch-nearby">
-        <button
-          type="button"
-          onClick={handleNearbySearch}
-          disabled={locating}
-        >
-          {locating
-            ? 'Obteniendo ubicación...'
-            : ' Buscar cerca de mí'}
-        </button>
-
-        {userLocation && (
+        <div className="branch-nearby">
           <button
             type="button"
-            className="branch-nearby-clear"
-            onClick={handleClearNearby}
+            onClick={handleNearbySearch}
+            disabled={locating}
           >
-            Mostrar todas
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="3" />
+              <path d="M12 2v3" />
+              <path d="M12 19v3" />
+              <path d="M2 12h3" />
+              <path d="M19 12h3" />
+              <circle cx="12" cy="12" r="8" />
+            </svg>
+            <span>{locating ? 'Obteniendo ubicación...' : 'Buscar cerca de mí'}</span>
           </button>
-        )}
+
+          {userLocation && (
+            <button
+              type="button"
+              className="branch-nearby-clear"
+              onClick={handleClearNearby}
+            >
+              Mostrar todas
+            </button>
+          )}
+        </div>
       </div>
 
       {locationError && (
-        <p role="alert">{locationError}</p>
+        <p role="alert" className="branch-location-error">{locationError}</p>
       )}
 
-      <p role="status">
-        {userLocation
-          ? `Mostrando las ${filteredBranches.length} sucursales más cercanas`
-          : `${filteredBranches.length} ${
-              filteredBranches.length === 1
-                ? 'sucursal encontrada'
-                : 'sucursales encontradas'
-            }`}
+      <p role="status" className="branch-status">
+        {summaryText}
       </p>
 
       <div className="branch-locator-layout">
         <BranchMap
           branches={filteredBranches}
           selectedBranch={selectedBranch}
+          hoveredBranchId={hoveredBranchId}
+          onSelect={handleSelectBranch}
+          onHoverBranch={setHoveredBranchId}
         />
 
-      <BranchList
-        branches={filteredBranches}
-        onSelect={setSelectedBranch}
-        getDistanceKm={
-          userLocation
-            ? (branch: Branch) => distanceKm(userLocation, branch)
-            : undefined
-        }
-      />
-
+        <BranchList
+          branches={filteredBranches}
+          onSelect={handleSelectBranch}
+          selectedBranchId={selectedBranch?.id ?? null}
+          onHoverBranch={setHoveredBranchId}
+          getDistanceKm={
+            userLocation
+              ? (branch: Branch) => distanceKm(userLocation, branch)
+              : undefined
+          }
+        />
       </div>
     </section>
   )
