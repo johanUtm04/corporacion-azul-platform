@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
+  isDevelopmentNoticeEnabled,
   markDevelopmentNoticeDismissed,
   shouldShowDevelopmentNotice,
 } from '../../features/corporate/developmentNotice'
@@ -14,8 +15,11 @@ function getSessionStore(): Storage | null {
 }
 
 export default function DevelopmentNotice() {
+  const enabled = isDevelopmentNoticeEnabled(
+    import.meta.env.VITE_SHOW_DEV_NOTICE,
+  )
   const [open, setOpen] = useState(() =>
-    shouldShowDevelopmentNotice(getSessionStore()),
+    shouldShowDevelopmentNotice(getSessionStore(), enabled),
   )
   const buttonRef = useRef<HTMLButtonElement>(null)
 
@@ -50,6 +54,8 @@ export default function DevelopmentNotice() {
       previousActive?.focus?.()
     }
   }, [open, closeNotice])
+
+  if (!enabled) return null
 
   return (
     <>

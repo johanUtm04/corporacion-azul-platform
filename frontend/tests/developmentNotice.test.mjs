@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   DEV_NOTICE_STORAGE_KEY,
+  isDevelopmentNoticeEnabled,
   markDevelopmentNoticeDismissed,
   shouldShowDevelopmentNotice,
 } from '../src/features/corporate/developmentNotice.ts'
@@ -54,4 +55,18 @@ test('survives storage getItem/setItem security exceptions', () => {
 
   assert.equal(shouldShowDevelopmentNotice(throwingStore), true)
   assert.doesNotThrow(() => markDevelopmentNoticeDismissed(throwingStore))
+})
+
+test('development notice stays enabled by default for staging and previews', () => {
+  assert.equal(isDevelopmentNoticeEnabled(undefined), true)
+  assert.equal(isDevelopmentNoticeEnabled(''), true)
+  assert.equal(isDevelopmentNoticeEnabled('true'), true)
+  assert.equal(shouldShowDevelopmentNotice(createMemoryStore(), true), true)
+})
+
+test('development notice switch disables modal logic when explicitly false', () => {
+  assert.equal(isDevelopmentNoticeEnabled('false'), false)
+  assert.equal(isDevelopmentNoticeEnabled(false), false)
+  assert.equal(shouldShowDevelopmentNotice(createMemoryStore(), false), false)
+  assert.equal(shouldShowDevelopmentNotice(null, false), false)
 })
