@@ -4,6 +4,7 @@ import './ProductsPage.css'
 import { useSearchParams } from 'react-router'
 import SectionLoader from '../../components/ui/SectionLoader/SectionLoader'
 import SectionEyebrow from '../../components/ui/SectionEyebrow/SectionEyebrow'
+import HeaderBlueprint from '../../components/ui/HeaderBlueprint/HeaderBlueprint'
 import {
   getProducts,
   getProductFilters,
@@ -193,6 +194,7 @@ useEffect(() => {
 
   return (
     <section className="catalog-page products-catalog-page">
+      <HeaderBlueprint />
       <SectionEyebrow className="catalog-eyebrow">
         NUESTRO CATÁLOGO
       </SectionEyebrow>

@@ -1,5 +1,7 @@
 ﻿import { Link } from 'react-router'
 import SectionEyebrow from '../../components/ui/SectionEyebrow/SectionEyebrow'
+import HeaderBlueprint from '../../components/ui/HeaderBlueprint/HeaderBlueprint'
+import BrandArrow from '../../components/ui/BrandArrow/BrandArrow'
 import './AboutUsPage.css'
 export default function AboutUsPage() {
   return (
@@ -7,6 +9,7 @@ export default function AboutUsPage() {
       className="catalog-page about-catalog-page"
       aria-labelledby="about-title"
     >
+      <HeaderBlueprint />
       <SectionEyebrow className="catalog-eyebrow">
         CONÓCENOS
       </SectionEyebrow>
@@ -33,8 +36,8 @@ export default function AboutUsPage() {
             Explorar marcas
           </Link>
 
-          <Link to="/sucursales" className="about-secondary">
-            Ver sucursales →
+          <Link to="/sucursales" className="about-secondary brand-arrow-host">
+            Ver sucursales <BrandArrow direction="right" />
           </Link>
         </div>
       </div>

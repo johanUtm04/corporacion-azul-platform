@@ -4,7 +4,47 @@ import { getProductFilters } from '../../services/api/products'
 import type { ProductFilterOption } from '../../types/product'
 import { Link } from 'react-router'
 import SectionEyebrow from '../../components/ui/SectionEyebrow/SectionEyebrow'
+import HeaderBlueprint from '../../components/ui/HeaderBlueprint/HeaderBlueprint'
+import BrandArrow from '../../components/ui/BrandArrow/BrandArrow'
+import { getBrandInitials } from '../../lib/visualPolish'
 import './BrandsPage.css'
+
+function BrandCatalogCard({ brand }: { brand: ProductFilterOption }) {
+  const [logoFailed, setLogoFailed] = useState(false)
+  const showLogo = Boolean(brand.logo_url) && !logoFailed
+
+  return (
+    <li className="brands-card">
+      <Link
+        to={`/productos?brand=${brand.id}`}
+        className="brands-card-link brand-arrow-host"
+      >
+        <div className="brands-card-logo-wrap">
+          {showLogo ? (
+            <img
+              src={brand.logo_url ?? undefined}
+              alt=""
+              className="brands-card-logo"
+              loading="lazy"
+              decoding="async"
+              onError={() => setLogoFailed(true)}
+            />
+          ) : (
+            <div className="brands-card-monogram" aria-hidden="true">
+              {getBrandInitials(brand.name)}
+            </div>
+          )}
+        </div>
+
+        <h2>{brand.name}</h2>
+
+        <span className="brands-card-action">
+          Ver productos <BrandArrow direction="right" />
+        </span>
+      </Link>
+    </li>
+  )
+}
 
 export default function BrandsPage() {
   const [brands, setBrands] = useState<ProductFilterOption[]>([])
@@ -48,6 +88,7 @@ export default function BrandsPage() {
       className="catalog-page brands-catalog-page"
       aria-labelledby="brands-title"
     >
+      <HeaderBlueprint />
       <SectionEyebrow className="catalog-eyebrow">
         NUESTROS ALIADOS
       </SectionEyebrow>
@@ -83,30 +124,9 @@ export default function BrandsPage() {
 
       {!loading && !error && brands.length > 0 && (
         <ul className="brands-grid">
-        {brands.map((brand) => (
-          <li key={brand.id} className="brands-card">
-            <Link
-              to={`/productos?brand=${brand.id}`}
-              className="brands-card-link"
-            >
-              {brand.logo_url && (
-                <img
-                  src={brand.logo_url}
-                  alt=""
-                  className="brands-card-logo"
-                  loading="lazy"
-                  decoding="async"
-                />
-              )}
-
-              <h2>{brand.name}</h2>
-
-              <span className="brands-card-action">
-                Ver productos <span aria-hidden="true">↗</span>
-              </span>
-            </Link>
-          </li>
-        ))}
+          {brands.map((brand) => (
+            <BrandCatalogCard key={brand.id} brand={brand} />
+          ))}
         </ul>
       )}
     </section>

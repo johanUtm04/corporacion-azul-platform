@@ -2,7 +2,9 @@ import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
 
 import MainLayout from './components/layout/MainLayout'
+import LegacyRedirect from './components/layout/LegacyRedirect'
 import BrandedLoader from './components/ui/BrandedLoader/BrandedLoader'
+import { LEGACY_ROUTE_REDIRECTS } from './lib/routeMeta'
 
 // Lazy-loaded pages
 const HomePage = lazy(() => import('./pages/Home/HomePage'))
@@ -28,6 +30,15 @@ function App() {
           <Route path="/casos-de-exito" element={<SuccessStoriesPage />} />
           <Route path="/nosotros" element={<AboutUsPage />} />
           <Route path="/contacto" element={<ContactPage />} />
+
+          {Object.entries(LEGACY_ROUTE_REDIRECTS).map(([from, to]) => (
+            <Route
+              key={from}
+              path={from}
+              element={<LegacyRedirect to={to} />}
+            />
+          ))}
+
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

@@ -4,10 +4,12 @@ import Footer from './Footer'
 import ScrollToTop from './ScrollToTop'
 import WhatsAppFloat from './WhatsAppFloat'
 import DevelopmentNotice from './DevelopmentNotice'
+import DocumentTitle from './DocumentTitle'
 
 export default function MainLayout() {
   return (
     <div className="site-layout">
+      <DocumentTitle />
       <ScrollToTop />
       <Header />
 

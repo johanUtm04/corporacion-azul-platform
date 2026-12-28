@@ -1,5 +1,6 @@
 ﻿import { Link } from 'react-router'
 import SectionEyebrow from '../../components/ui/SectionEyebrow/SectionEyebrow'
+import HeaderBlueprint from '../../components/ui/HeaderBlueprint/HeaderBlueprint'
 import './SuccessStoriesPage.css'
 export default function SuccessStoriesPage() {
   return (
@@ -7,6 +8,7 @@ export default function SuccessStoriesPage() {
       className="catalog-page success-stories-catalog-page"
       aria-labelledby="success-stories-title"
     >
+      <HeaderBlueprint />
       <SectionEyebrow className="catalog-eyebrow">
         NUESTROS PROYECTOS
       </SectionEyebrow>

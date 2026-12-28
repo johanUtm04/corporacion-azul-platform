@@ -11,6 +11,18 @@
   position: relative;
   top: auto;
   z-index: auto;
+  transition: box-shadow 250ms ease, border-color 250ms ease;
+}
+
+.site-header-sticky--scrolled > .site-header {
+  border-bottom-color: #d3dfec;
+  box-shadow: 0 12px 28px rgba(9, 39, 73, 0.11);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header-sticky > .site-header {
+    transition: none;
+  }
 }
 
 /* Slim corporate top contact bar (modern smooth marquee) */
