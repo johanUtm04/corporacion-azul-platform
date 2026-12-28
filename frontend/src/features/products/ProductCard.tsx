@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import BrandArrow from '../../components/ui/BrandArrow/BrandArrow'
 import type { Product } from '../../types/product'
 
 type ProductCardProps = {
@@ -27,6 +28,21 @@ export default function ProductCard({ product }: ProductCardProps) {
           />
         ) : (
           <div className="product-card-placeholder">
+            <svg
+              width="30"
+              height="30"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+              <path d="m3.3 7 8.7 5 8.7-5" />
+              <path d="M12 22V12" />
+            </svg>
             <span>Imagen no disponible</span>
           </div>
         )}
@@ -48,9 +64,9 @@ export default function ProductCard({ product }: ProductCardProps) {
         <h2>{product.name}</h2>
       </div>
 
-      <Link to="/contacto" className="product-card-link">
+      <Link to="/contacto" className="product-card-link brand-arrow-host">
         Solicitar información
-        <span aria-hidden="true">↗</span>
+        <BrandArrow direction="up-right" />
       </Link>
     </article>
   )

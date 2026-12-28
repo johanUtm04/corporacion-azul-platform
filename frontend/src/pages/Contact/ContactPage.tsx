@@ -1,6 +1,7 @@
 ﻿import { Link } from 'react-router'
 import ContactForm from '../../features/contact/ContactForm'
 import SectionEyebrow from '../../components/ui/SectionEyebrow/SectionEyebrow'
+import HeaderBlueprint from '../../components/ui/HeaderBlueprint/HeaderBlueprint'
 import './ContactPage.css'
 
 export default function ContactPage() {
@@ -9,6 +10,7 @@ export default function ContactPage() {
       className="catalog-page contact-catalog-page"
       aria-labelledby="contact-page-title"
     >
+      <HeaderBlueprint />
       <SectionEyebrow className="catalog-eyebrow">
         ESTAMOS PARA AYUDARTE
       </SectionEyebrow>

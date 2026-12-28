@@ -52,6 +52,9 @@
 }
 
 .about-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--color-primary);
   font-size: 0.875rem;
   font-weight: 800;

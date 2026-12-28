@@ -5,6 +5,7 @@ import BranchSearch from '../../features/branches/BranchSearch'
 import BranchFilters from '../../features/branches/BranchFilters'
 import BranchList from '../../features/branches/BranchList'
 import SectionEyebrow from '../../components/ui/SectionEyebrow/SectionEyebrow'
+import HeaderBlueprint from '../../components/ui/HeaderBlueprint/HeaderBlueprint'
 
 import {
   branches,
@@ -190,6 +191,7 @@ export default function BranchesPage() {
       className="catalog-page branches-locator-page"
       aria-labelledby="branches-title"
     >
+      <HeaderBlueprint />
       <SectionEyebrow className="catalog-eyebrow">
         NUESTRA COBERTURA
       </SectionEyebrow>

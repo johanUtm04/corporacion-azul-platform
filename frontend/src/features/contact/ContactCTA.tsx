@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import SectionEyebrow from '../../components/ui/SectionEyebrow/SectionEyebrow'
+import BrandArrow from '../../components/ui/BrandArrow/BrandArrow'
 import './ContactCTA.css'
 
 export default function ContactCTA() {
@@ -38,14 +39,14 @@ export default function ContactCTA() {
         </p>
 
         <div className="contact-cta-actions">
-          <Link to="/contacto" className="contact-cta-primary">
+          <Link to="/contacto" className="contact-cta-primary brand-arrow-host">
             Solicitar información
-            <span aria-hidden="true">↗</span>
+            <BrandArrow direction="up-right" />
           </Link>
 
-          <Link to="/sucursales" className="contact-cta-secondary">
+          <Link to="/sucursales" className="contact-cta-secondary brand-arrow-host">
             Encontrar sucursal
-            <span aria-hidden="true">→</span>
+            <BrandArrow direction="right" />
           </Link>
         </div>
       </div>

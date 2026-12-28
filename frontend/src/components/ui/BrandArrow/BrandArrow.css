@@ -1,0 +1,29 @@
+/* Geometric 45° brand arrow — consistent cross-platform rendering and alignment */
+
+.brand-arrow {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.brand-arrow-host:hover .brand-arrow--up-right,
+.brand-arrow-host:focus-visible .brand-arrow--up-right {
+  transform: translate(2px, -2px);
+}
+
+.brand-arrow-host:hover .brand-arrow--right,
+.brand-arrow-host:focus-visible .brand-arrow--right {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-arrow {
+    transition: none;
+  }
+
+  .brand-arrow-host:hover .brand-arrow,
+  .brand-arrow-host:focus-visible .brand-arrow {
+    transform: none;
+  }
+}

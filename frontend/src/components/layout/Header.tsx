@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router'
 import MobileMenu from './MobileMenu'
 import TopContactBar from './TopContactBar'
+import BrandArrow from '../ui/BrandArrow/BrandArrow'
+import { shouldElevateHeader } from '../../lib/visualPolish'
 
 const navigation = [
   { label: 'Inicio', path: '/' },
@@ -15,10 +17,21 @@ const navigation = [
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    function handleScroll() {
+      setScrolled(shouldElevateHeader(window.scrollY))
+    }
+
+    handleScroll()
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
 
   return (
     <>
-      <div className="site-header-sticky">
+      <div className={`site-header-sticky${scrolled ? ' site-header-sticky--scrolled' : ''}`}>
         <TopContactBar />
 
         <header className="site-header">
@@ -46,9 +59,9 @@ export default function Header() {
           </ul>
         </nav>
 
-        <NavLink to="/contacto" className="header-cta">
+        <NavLink to="/contacto" className="header-cta brand-arrow-host">
         Solicitar información
-        <span aria-hidden="true">↗</span>
+        <BrandArrow direction="up-right" />
         </NavLink>
 
         <button

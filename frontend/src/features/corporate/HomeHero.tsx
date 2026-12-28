@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import SectionEyebrow from '../../components/ui/SectionEyebrow/SectionEyebrow'
+import BrandArrow from '../../components/ui/BrandArrow/BrandArrow'
 import './HomeHero.css'
 
 export default function HomeHero() {
@@ -35,14 +36,14 @@ export default function HomeHero() {
           </p>
 
           <div className="home-hero-actions">
-            <Link to="/productos" className="home-hero-primary-btn">
+            <Link to="/productos" className="home-hero-primary-btn brand-arrow-host">
               Explorar productos
-              <span aria-hidden="true">↗</span>
+              <BrandArrow direction="up-right" />
             </Link>
 
-            <Link to="/contacto" className="home-hero-secondary-btn">
+            <Link to="/contacto" className="home-hero-secondary-btn brand-arrow-host">
               Solicitar información
-              <span aria-hidden="true">→</span>
+              <BrandArrow direction="right" />
             </Link>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import SectionEyebrow from '../../components/ui/SectionEyebrow/SectionEyebrow'
+import BrandArrow from '../../components/ui/BrandArrow/BrandArrow'
 import './FeaturedBrands.css'
 
 interface FeaturedBrand {
@@ -79,9 +80,9 @@ export default function FeaturedBrands() {
           </p>
         </div>
 
-        <Link to="/marcas" className="featured-brands-link">
+        <Link to="/marcas" className="featured-brands-link brand-arrow-host">
           Explorar marcas
-          <span aria-hidden="true">↗</span>
+          <BrandArrow direction="up-right" />
         </Link>
       </div>
 
@@ -92,7 +93,7 @@ export default function FeaturedBrands() {
               href={brand.websiteUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="brand-card-link"
+              className="brand-card-link brand-arrow-host"
               aria-label={`Visitar sitio oficial de ${brand.name} (se abre en pestaña nueva)`}
             >
               <span className="brand-card-logo-wrap">
@@ -110,7 +111,7 @@ export default function FeaturedBrands() {
               <h3 className="brand-card-name">{brand.name}</h3>
 
               <span className="brand-card-visit">
-                Sitio oficial <span aria-hidden="true">↗</span>
+                Sitio oficial <BrandArrow direction="up-right" />
               </span>
             </a>
 

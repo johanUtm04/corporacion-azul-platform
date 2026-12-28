@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { Branch } from './branches'
 import { getScrollBehavior, getStateDisplayName } from './branchPresentation'
+import BrandArrow from '../../components/ui/BrandArrow/BrandArrow'
 
 interface BranchListProps {
   branches: Branch[]
@@ -143,7 +144,7 @@ export default function BranchList({
                       onClick={(event) => event.stopPropagation()}
                     >
                       <span>Cómo llegar</span>
-                      <span aria-hidden="true">↗</span>
+                      <BrandArrow direction="up-right" />
                     </a>
                   </div>
                 </article>
