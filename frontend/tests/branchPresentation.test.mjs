@@ -5,6 +5,7 @@ import {
   getScrollBehavior,
   getStateDisplayName,
   getBranchMarkerStyle,
+  getViewportPositions,
 } from '../src/features/branches/branchPresentation.ts'
 
 test('formats state names with proper Spanish accents for display', () => {
@@ -84,4 +85,19 @@ test('marker styles differentiate default, hovered and selected branches', () =>
 test('scroll behavior respects reduced motion preference', () => {
   assert.equal(getScrollBehavior(false), 'smooth')
   assert.equal(getScrollBehavior(true), 'auto')
+})
+
+test('viewport positions include user GPS location without mutating branch list', () => {
+  const branches = [{ lat: 20.9, lng: -101.4 }]
+  const userLocation = { lat: 20.1, lng: -101.7 }
+
+  const positions = getViewportPositions(branches, userLocation)
+  assert.deepEqual(positions, [
+    [20.9, -101.4],
+    [20.1, -101.7],
+  ])
+  assert.equal(branches.length, 1)
+
+  assert.deepEqual(getViewportPositions(branches, null), [[20.9, -101.4]])
+  assert.deepEqual(getViewportPositions([], null), [])
 })

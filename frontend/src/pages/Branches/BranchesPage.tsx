@@ -264,6 +264,7 @@ export default function BranchesPage() {
         <BranchMap
           branches={filteredBranches}
           selectedBranch={selectedBranch}
+          userLocation={userLocation}
           hoveredBranchId={hoveredBranchId}
           onSelect={handleSelectBranch}
           onHoverBranch={setHoveredBranchId}

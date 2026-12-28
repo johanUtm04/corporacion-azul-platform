@@ -61,6 +61,27 @@ export function getScrollBehavior(prefersReducedMotion: boolean): 'auto' | 'smoo
   return prefersReducedMotion ? 'auto' : 'smooth'
 }
 
+interface ViewportPointBranch {
+  lat: number
+  lng: number
+}
+
+export function getViewportPositions(
+  branches: ViewportPointBranch[],
+  userLocation: ViewportPointBranch | null
+): [number, number][] {
+  const positions: [number, number][] = branches.map((branch) => [
+    branch.lat,
+    branch.lng,
+  ])
+
+  if (userLocation) {
+    positions.push([userLocation.lat, userLocation.lng])
+  }
+
+  return positions
+}
+
 interface SummaryInput {
   filteredCount: number
   totalCount: number
