@@ -37,7 +37,6 @@ export default function DevelopmentNotice() {
         event.preventDefault()
         closeNotice()
       } else if (event.key === 'Tab') {
-        // Keep keyboard focus inside the modal on its primary action.
         event.preventDefault()
         buttonRef.current?.focus()
       }
@@ -59,10 +58,10 @@ export default function DevelopmentNotice() {
           type="button"
           className="dev-notice-badge"
           onClick={() => setOpen(true)}
-          aria-label="Sitio en desarrollo. Ver información sobre la versión de pruebas"
+          aria-label="Sitio en desarrollo. Mostrar información"
         >
           <span className="dev-notice-dot" aria-hidden="true" />
-          <span>En desarrollo · Staging</span>
+          <span>En desarrollo</span>
         </button>
       )}
 
@@ -75,11 +74,6 @@ export default function DevelopmentNotice() {
             aria-labelledby="dev-notice-title"
             aria-describedby="dev-notice-desc"
           >
-            <div className="dev-notice-eyebrow">
-              <span className="dev-notice-dot" aria-hidden="true" />
-              <span>Entorno de pruebas · Staging</span>
-            </div>
-
             <h2 id="dev-notice-title">Sitio en desarrollo</h2>
 
             <p id="dev-notice-desc">
@@ -88,19 +82,16 @@ export default function DevelopmentNotice() {
               provisionales y pueden cambiar.
             </p>
 
-            <button
-              ref={buttonRef}
-              type="button"
-              className="btn-primary dev-notice-btn"
-              onClick={closeNotice}
-            >
-              Entendido, continuar
-            </button>
-
-            <span className="dev-notice-footnote">
-              Este aviso se muestra una vez por sesión. Puedes volver a abrirlo
-              desde la etiqueta “En desarrollo”.
-            </span>
+            <div className="dev-notice-actions">
+              <button
+                ref={buttonRef}
+                type="button"
+                className="btn-primary dev-notice-btn"
+                onClick={closeNotice}
+              >
+                Entendido, continuar
+              </button>
+            </div>
           </div>
         </div>
       )}
