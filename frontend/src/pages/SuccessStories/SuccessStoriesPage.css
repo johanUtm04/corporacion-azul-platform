@@ -1,3 +1,15 @@
+/* Scoped header typography for /casos-de-exito only (keeps other catalog-* pages unchanged) */
+
+.success-stories-catalog-page .section-eyebrow.catalog-eyebrow {
+  font-size: 0.88rem;
+}
+
+.success-stories-catalog-page .catalog-description {
+  max-width: 620px;
+  font-size: 1.16rem;
+  line-height: 1.65;
+}
+
 .success-stories-empty {
   display: flex;
   flex-direction: column;

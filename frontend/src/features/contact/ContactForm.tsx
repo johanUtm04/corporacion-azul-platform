@@ -16,6 +16,7 @@ import Input from '../../components/ui/Input/Input'
 import Select from '../../components/ui/Select/Select'
 import Textarea from '../../components/ui/Textarea/Textarea'
 import SectionLoader from '../../components/ui/SectionLoader/SectionLoader'
+import SubjectIcon from './SubjectIcon'
 
 const initialValues = {
   first_name: '',
@@ -181,10 +182,36 @@ export default function ContactForm() {
 
   return (
     <form
-      className="contact-form"
+      className="contact-form contact-form--branded"
       onSubmit={handleSubmit}
       noValidate
     >
+      <fieldset className="contact-subject-fieldset">
+        <legend>¿Qué necesitas? Elige un asunto</legend>
+
+        <div className="contact-subject-grid">
+          {contactSubjects.map((subject) => {
+            const isActive = values.subject === subject
+
+            return (
+              <button
+                key={subject}
+                type="button"
+                className={`contact-subject-card${isActive ? ' is-active' : ''}`}
+                aria-pressed={isActive}
+                disabled={submitting}
+                onClick={() => updateField('subject', subject)}
+              >
+                <span className="contact-subject-icon" aria-hidden="true">
+                  <SubjectIcon subject={subject} />
+                </span>
+                <span className="contact-subject-label">{subject}</span>
+              </button>
+            )
+          })}
+        </div>
+      </fieldset>
+
       <div className="contact-form-grid">
         {textFields.map((field) => (
           <Input

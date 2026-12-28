@@ -1,0 +1,288 @@
+/* Scoped header typography & layout for /contacto only */
+
+.contact-catalog-page .section-eyebrow.catalog-eyebrow {
+  font-size: 0.88rem;
+}
+
+.contact-catalog-page .catalog-description {
+  max-width: 620px;
+  font-size: 1.16rem;
+  line-height: 1.65;
+}
+
+.contact-page-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 32px;
+  align-items: start;
+  margin: 32px 0 80px;
+}
+
+.contact-page-form-col {
+  min-width: 0;
+}
+
+.contact-page-layout .contact-form {
+  margin: 0;
+}
+
+/* Navy corporate side panel with logo signature accents */
+
+.contact-side-panel {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 28px 26px 26px;
+  background: linear-gradient(165deg, #092749 0%, #0f3565 100%);
+  color: #ffffff;
+  border-radius: 4px;
+  box-shadow: var(--shadow-md);
+}
+
+@media (min-width: 981px) {
+  .contact-side-panel {
+    position: sticky;
+    top: 138px;
+  }
+}
+
+.contact-side-signature {
+  display: flex;
+  flex-direction: column;
+  width: 64px;
+  margin-bottom: 20px;
+}
+
+.contact-side-signature-blue {
+  height: 5px;
+  background: #8fd0ff;
+  margin-bottom: 3px;
+}
+
+.contact-side-signature-red {
+  height: 3px;
+  background: #ff6670;
+}
+
+.contact-side-panel h2 {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 12px;
+  color: #ffffff;
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.contact-side-intro {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 24px;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 0.94rem;
+  line-height: 1.7;
+}
+
+.contact-side-subtitle {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 16px;
+  color: #8fd0ff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.contact-steps {
+  position: relative;
+  z-index: 1;
+  list-style: none;
+  margin: 0 0 26px;
+  padding: 0;
+}
+
+.contact-steps li {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding-bottom: 18px;
+}
+
+.contact-steps li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 17px;
+  top: 36px;
+  bottom: 0;
+  width: 1px;
+  background: rgba(143, 208, 255, 0.28);
+}
+
+.contact-steps li:last-child {
+  padding-bottom: 0;
+}
+
+.contact-step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 35px;
+  height: 35px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #8fd0ff;
+  border: 1px solid rgba(143, 208, 255, 0.45);
+  border-radius: 4px;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.contact-step-number--accent {
+  color: #ff8089;
+  border-color: rgba(255, 102, 112, 0.6);
+}
+
+.contact-steps strong {
+  display: block;
+  margin-top: 2px;
+  color: #ffffff;
+  font-size: 0.94rem;
+  font-weight: 800;
+}
+
+.contact-steps p {
+  margin: 4px 0 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.83rem;
+  line-height: 1.5;
+}
+
+.contact-side-links {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.contact-side-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 4px;
+  color: #ffffff;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.contact-side-link:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.contact-side-link:focus-visible {
+  outline: 3px solid #8fd0ff;
+  outline-offset: 2px;
+}
+
+.contact-side-link-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  color: #8fd0ff;
+  background: rgba(143, 208, 255, 0.1);
+  border-radius: 4px;
+}
+
+.contact-side-link-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.contact-side-link-text strong {
+  display: block;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.contact-side-link-text small {
+  display: block;
+  margin-top: 2px;
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 0.76rem;
+}
+
+.contact-side-arrow {
+  flex-shrink: 0;
+  color: #ffffff;
+  font-size: 1rem;
+  transition: transform 0.2s ease;
+}
+
+.contact-side-link:hover .contact-side-arrow {
+  transform: translateX(4px);
+  color: #8fd0ff;
+}
+
+.contact-side-watermark {
+  position: absolute;
+  right: -40px;
+  bottom: -40px;
+  z-index: 0;
+  opacity: 0.06;
+  pointer-events: none;
+}
+
+@media (max-width: 1100px) {
+  .contact-page-layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 24px;
+  }
+}
+
+/* Tablet & mobile: form comes first (DOM order already places form first) */
+@media (max-width: 980px) {
+  .contact-page-layout {
+    grid-template-columns: 1fr;
+    margin-bottom: 56px;
+  }
+
+  .contact-side-panel {
+    position: relative;
+    top: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .contact-side-panel {
+    padding: 24px 20px;
+  }
+
+  .contact-side-panel h2 {
+    font-size: 1.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-side-link,
+  .contact-side-arrow {
+    transition: none;
+  }
+
+  .contact-side-link:hover .contact-side-arrow {
+    transform: none;
+  }
+}

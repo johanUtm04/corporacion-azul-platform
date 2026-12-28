@@ -3,6 +3,7 @@ import SectionLoader from '../../components/ui/SectionLoader/SectionLoader'
 import { getProductFilters } from '../../services/api/products'
 import type { ProductFilterOption } from '../../types/product'
 import { Link } from 'react-router'
+import SectionEyebrow from '../../components/ui/SectionEyebrow/SectionEyebrow'
 import './BrandsPage.css'
 
 export default function BrandsPage() {
@@ -44,12 +45,12 @@ export default function BrandsPage() {
 
   return (
     <section
-      className="catalog-page"
+      className="catalog-page brands-catalog-page"
       aria-labelledby="brands-title"
     >
-      <span className="catalog-eyebrow">
-        NUESTRO PORTAFOLIO
-      </span>
+      <SectionEyebrow className="catalog-eyebrow">
+        NUESTROS ALIADOS
+      </SectionEyebrow>
 
       <h1 id="brands-title">Nuestras marcas</h1>
 

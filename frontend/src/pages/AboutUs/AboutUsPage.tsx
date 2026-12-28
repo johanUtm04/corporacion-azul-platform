@@ -1,14 +1,15 @@
 ﻿import { Link } from 'react-router'
+import SectionEyebrow from '../../components/ui/SectionEyebrow/SectionEyebrow'
 import './AboutUsPage.css'
 export default function AboutUsPage() {
   return (
     <section
-      className="catalog-page"
+      className="catalog-page about-catalog-page"
       aria-labelledby="about-title"
     >
-      <span className="catalog-eyebrow">
+      <SectionEyebrow className="catalog-eyebrow">
         CONÓCENOS
-      </span>
+      </SectionEyebrow>
 
       <h1 id="about-title">Nosotros</h1>
 
