@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router'
+import BrandDivider from '../ui/BrandDivider/BrandDivider'
 
 const footerLinks = [
   { label: 'Inicio', path: '/' },
@@ -10,6 +11,8 @@ const footerLinks = [
 export default function Footer() {
   return (
     <footer className="site-footer">
+      <BrandDivider variant="footer" />
+
       <div className="footer-container">
         <div className="footer-brand">
           <NavLink
