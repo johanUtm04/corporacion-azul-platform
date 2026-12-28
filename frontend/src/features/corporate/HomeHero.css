@@ -79,6 +79,7 @@
 
 .home-hero h1 span {
   color: #8fd0ff;
+  white-space: nowrap;
 }
 
 .home-hero-content > p {
