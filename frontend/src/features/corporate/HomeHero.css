@@ -62,9 +62,8 @@
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: var(--container-width);
   margin: 0 auto;
-  padding: 48px 32px 100px;
+  padding: 48px max(32px, calc((100vw - var(--container-width)) / 2)) 100px;
 }
 
 .home-hero-content {
@@ -92,6 +91,7 @@
 
 .home-hero h1 span {
   color: #8fd0ff;
+  white-space: nowrap;
 }
 
 .home-hero-content > p {
@@ -181,7 +181,7 @@
 
 .home-hero-controls {
   position: absolute;
-  right: max(32px, calc((100vw - var(--container-width)) / 2 + 32px));
+  right: max(32px, calc((100vw - var(--container-width)) / 2));
   bottom: 28px;
   z-index: 3;
 
@@ -278,7 +278,7 @@
   }
 
   .home-hero-inner {
-    padding: 40px 32px 96px;
+    padding: 40px max(32px, calc((100vw - var(--container-width)) / 2)) 96px;
   }
 }
 
