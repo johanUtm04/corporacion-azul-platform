@@ -91,7 +91,12 @@
 
 .home-hero h1 span {
   color: #8fd0ff;
-  white-space: nowrap;
+}
+
+@media (min-width: 641px) {
+  .home-hero h1 span {
+    white-space: nowrap;
+  }
 }
 
 .home-hero-content > p {
