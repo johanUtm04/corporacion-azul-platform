@@ -66,15 +66,24 @@ for (let attempt = 1; attempt <= propagationAttempts; attempt++) {
 }
 
 const results = [];
-async function record(name, fn) {
-  try {
-    const detail = await fn();
-    results.push({ name, passed: true, detail });
-    console.log(`PASS ${name} — ${detail}`);
-  } catch (err) {
-    results.push({ name, passed: false, detail: err.message });
-    console.log(`FAIL ${name} — ${err.message}`);
+async function record(name, fn, { attempts = 1, retryDelayMs = 5000 } = {}) {
+  let lastError = null;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      const detail = await fn(attempt);
+      results.push({ name, passed: true, detail });
+      console.log(`PASS ${name} — ${detail}${attempt > 1 ? ` (on attempt ${attempt})` : ''}`);
+      return;
+    } catch (err) {
+      lastError = err;
+      if (attempt < attempts) {
+        console.log(`[retry ${attempt}/${attempts - 1}] ${name}: ${err.message}; retrying in ${retryDelayMs}ms...`);
+        await sleep(retryDelayMs);
+      }
+    }
   }
+  results.push({ name, passed: false, detail: lastError?.message || 'Unknown failure' });
+  console.log(`FAIL ${name} — ${lastError?.message || 'Unknown failure'}`);
 }
 
 await record('Homepage serves deployed bundle', async () => {
@@ -88,41 +97,55 @@ await record('Homepage serves deployed bundle', async () => {
 });
 
 for (const route of ['/productos', '/marcas', '/contacto']) {
-  await record(`SPA route GET ${route}`, async () => {
-    const res = await fetchTimeout(`${frontendUrl}${route}`);
-    const html = await res.text();
-    assert(res.status === 200, `Expected HTTP 200, got ${res.status}`);
-    assert(html.includes('id="root"'), 'Missing React root container');
-    return 'HTTP 200, SPA shell rendered';
-  });
+  await record(
+    `SPA route GET ${route}`,
+    async () => {
+      const res = await fetchTimeout(`${frontendUrl}${route}`);
+      const html = await res.text();
+      assert(res.status === 200, `Expected HTTP 200, got ${res.status}`);
+      assert(html.includes('id="root"'), 'Missing React root container');
+      return 'HTTP 200, SPA shell rendered';
+    },
+    { attempts: 3, retryDelayMs: 3000 }
+  );
 }
 
-await record('Main JS bundle asset loads', async () => {
-  assert(assetPath !== '', 'Local dist/index.html did not declare a script asset');
-  const assetUrl = assetPath.startsWith('http') ? assetPath : `${frontendUrl}${assetPath}`;
-  const res = await fetchTimeout(assetUrl);
-  const text = await res.text();
-  const contentType = res.headers.get('content-type') || '';
-  assert(res.status === 200, `Expected HTTP 200, got ${res.status}`);
-  assert(contentType.includes('javascript'), `Expected JavaScript Content-Type, got "${contentType}" (SPA fallback?)`);
-  assert(text.length > 1000, `Asset body suspiciously small (${text.length} bytes)`);
-  return `HTTP 200, ${contentType}, ${(text.length / 1024).toFixed(1)} KiB`;
-});
+await record(
+  'Main JS bundle asset loads',
+  async (attempt) => {
+    assert(assetPath !== '', 'Local dist/index.html did not declare a script asset');
+    const baseAssetUrl = assetPath.startsWith('http') ? assetPath : `${frontendUrl}${assetPath}`;
+    // Add cache-buster on retries to bypass any briefly cached SPA fallback on a CDN edge node.
+    const url = attempt === 1 ? baseAssetUrl : `${baseAssetUrl}${baseAssetUrl.includes('?') ? '&' : '?'}smoke=${Date.now()}`;
+    const res = await fetchTimeout(url, { headers: { 'Cache-Control': 'no-cache' } });
+    const text = await res.text();
+    const contentType = res.headers.get('content-type') || '';
+    assert(res.status === 200, `Expected HTTP 200, got ${res.status}`);
+    assert(contentType.includes('javascript'), `Expected JavaScript Content-Type, got "${contentType}" (SPA fallback / propagating?)`);
+    assert(text.length > 1000, `Asset body suspiciously small (${text.length} bytes)`);
+    return `HTTP 200, ${contentType}, ${(text.length / 1024).toFixed(1)} KiB`;
+  },
+  { attempts: 12, retryDelayMs: 5000 }
+);
 
-await record('CORS preflight OPTIONS /api/v1/contact', async () => {
-  const res = await fetchTimeout(`${apiBaseUrl}/api/v1/contact`, {
-    method: 'OPTIONS',
-    headers: {
-      Origin: frontendUrl,
-      'Access-Control-Request-Method': 'POST',
-      'Access-Control-Request-Headers': 'content-type',
-    },
-  });
-  const allowOrigin = res.headers.get('access-control-allow-origin');
-  assert(res.status === 204 || res.status === 200, `Expected HTTP 204/200, got ${res.status}`);
-  assert(allowOrigin === frontendUrl, `Expected Allow-Origin "${frontendUrl}", got "${allowOrigin}"`);
-  return `HTTP ${res.status}, origin allowed`;
-});
+await record(
+  'CORS preflight OPTIONS /api/v1/contact',
+  async () => {
+    const res = await fetchTimeout(`${apiBaseUrl}/api/v1/contact`, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: frontendUrl,
+        'Access-Control-Request-Method': 'POST',
+        'Access-Control-Request-Headers': 'content-type',
+      },
+    });
+    const allowOrigin = res.headers.get('access-control-allow-origin');
+    assert(res.status === 204 || res.status === 200, `Expected HTTP 204/200, got ${res.status}`);
+    assert(allowOrigin === frontendUrl, `Expected Allow-Origin "${frontendUrl}", got "${allowOrigin}"`);
+    return `HTTP ${res.status}, origin allowed`;
+  },
+  { attempts: 3, retryDelayMs: 5000 }
+);
 
 const failed = results.filter((r) => !r.passed);
 
