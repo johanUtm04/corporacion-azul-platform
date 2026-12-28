@@ -20,7 +20,7 @@ export default function HomeHero() {
 
       <div className="home-hero-inner">
         <div className="home-hero-content">
-          <SectionEyebrow className="home-hero-eyebrow">
+          <SectionEyebrow className="home-hero-eyebrow" accent="blue">
             CORPORACIÓN AZUL
           </SectionEyebrow>
 

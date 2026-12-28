@@ -23,6 +23,10 @@
   transform-origin: left center;
 }
 
+.section-eyebrow.section-eyebrow--blue .section-eyebrow-line {
+  background: currentColor;
+}
+
 /* Slow, steady left-to-right draw (~2.2s continuous rhythm, no sudden sprint) */
 .section-eyebrow.is-armed:not(.is-visible) .section-eyebrow-line {
   transform: scaleX(0);

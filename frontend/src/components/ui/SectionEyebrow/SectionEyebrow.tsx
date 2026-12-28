@@ -5,6 +5,7 @@ import './SectionEyebrow.css'
 interface SectionEyebrowProps {
   children: ReactNode
   className?: string
+  accent?: 'red' | 'blue'
 }
 
 function getMotionPreferences() {
@@ -20,7 +21,11 @@ function getMotionPreferences() {
   return shouldAnimateEyebrowLine(prefersReducedMotion, supportsIntersectionObserver)
 }
 
-export default function SectionEyebrow({ children, className = '' }: SectionEyebrowProps) {
+export default function SectionEyebrow({
+  children,
+  className = '',
+  accent = 'red',
+}: SectionEyebrowProps) {
   const rootRef = useRef<HTMLSpanElement>(null)
   const [armed] = useState(getMotionPreferences)
   const [visible, setVisible] = useState(false)
@@ -43,7 +48,12 @@ export default function SectionEyebrow({ children, className = '' }: SectionEyeb
           observer.disconnect()
         }
       },
-      { threshold: 0.4 }
+      {
+        // Shrink bottom of root by 25% so labels peeking at the bottom edge of the
+        // screen do NOT animate until the user scrolls them into real view.
+        rootMargin: '0px 0px -25% 0px',
+        threshold: 0.5,
+      }
     )
 
     const handleMotionChange = (event: MediaQueryListEvent) => {
@@ -65,7 +75,7 @@ export default function SectionEyebrow({ children, className = '' }: SectionEyeb
   return (
     <span
       ref={rootRef}
-      className={`section-eyebrow${className ? ` ${className}` : ''}${armed ? ' is-armed' : ''}${visible ? ' is-visible' : ''}`}
+      className={`section-eyebrow${accent === 'blue' ? ' section-eyebrow--blue' : ''}${className ? ` ${className}` : ''}${armed ? ' is-armed' : ''}${visible ? ' is-visible' : ''}`}
     >
       <span className="section-eyebrow-text">{children}</span>
       <span className="section-eyebrow-line" aria-hidden="true" />
