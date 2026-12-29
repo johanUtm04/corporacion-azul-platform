@@ -6,6 +6,7 @@ const productSchema = z.object({
   slug: z.string(),
   brand: z.string().nullable(),
   categories: z.array(z.string()),
+  image_url: z.string().nullable().optional(),
 })
 
 const paginationSchema = z.object({

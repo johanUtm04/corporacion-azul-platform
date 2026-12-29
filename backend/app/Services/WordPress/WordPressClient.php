@@ -11,12 +11,11 @@ use UnexpectedValueException;
 class WordPressClient
 {
     /**
-     * Build a WordPress HTTP request with optional Basic Auth.
+     * Build a WordPress HTTP request with shared timeouts and optional Basic Auth.
      */
-    private function http(): PendingRequest
+    private function baseHttp(): PendingRequest
     {
-        $request = Http::acceptJson()
-            ->connectTimeout(3)
+        $request = Http::connectTimeout(3)
             ->timeout(10);
 
         $username = (string) config('services.wordpress.basic_auth_username');
@@ -34,6 +33,61 @@ class WordPressClient
         }
 
         return $request;
+    }
+
+    /**
+     * Build a WordPress JSON HTTP request with optional Basic Auth.
+     */
+    private function http(): PendingRequest
+    {
+        return $this->baseHttp()->acceptJson();
+    }
+
+    /**
+     * Retrieve a single media attachment record from WordPress REST API.
+     */
+    public function getMediaAttachment(int $mediaId): array
+    {
+        $baseUrl = $this->getBaseUrl();
+
+        $response = $this->http()
+            ->get("{$baseUrl}/wp-json/wp/v2/media/{$mediaId}")
+            ->throw();
+
+        $media = $response->json();
+
+        if (! is_array($media) || array_is_list($media)) {
+            throw new UnexpectedValueException(
+                'Invalid WordPress media response.'
+            );
+        }
+
+        return $media;
+    }
+
+    /**
+     * Download binary media from the configured WordPress host with server-side auth.
+     */
+    public function downloadMediaBinary(string $sourceUrl): string
+    {
+        $baseHost = parse_url($this->getBaseUrl(), PHP_URL_HOST);
+        $sourceHost = parse_url($sourceUrl, PHP_URL_HOST);
+
+        if (! is_string($baseHost) || $sourceHost !== $baseHost) {
+            throw new InvalidArgumentException(
+                'Media source host does not match configured WordPress host.'
+            );
+        }
+
+        $response = $this->baseHttp()
+            ->timeout(15)
+            ->withHeaders([
+                'Accept' => 'image/webp,image/png,image/jpeg,image/gif;q=0.9,*/*;q=0.1',
+            ])
+            ->get($sourceUrl)
+            ->throw();
+
+        return $response->body();
     }
 
     /**
@@ -242,21 +296,33 @@ class WordPressClient
                     ];
 
                     if ($key === 'brands') {
-                        $logoUrl = $term['logo_url'] ?? null;
+                        $logoId = $term['meta']['ca_brand_logo_id'] ?? null;
 
-                        if (
-                            $logoUrl !== null &&
-                            (
-                                ! is_string($logoUrl) ||
-                                ! filter_var($logoUrl, FILTER_VALIDATE_URL)
-                            )
+                        if (is_int($logoId) && $logoId > 0) {
+                            $option['logo_url'] = url('/api/v1/media/'.$logoId);
+                        } elseif (
+                            is_string($logoId) &&
+                            ctype_digit($logoId) &&
+                            (int) $logoId > 0
                         ) {
-                            throw new UnexpectedValueException(
-                                'Invalid WordPress brand logo URL.'
-                            );
-                        }
+                            $option['logo_url'] = url('/api/v1/media/'.((int) $logoId));
+                        } else {
+                            $logoUrl = $term['logo_url'] ?? null;
 
-                        $option['logo_url'] = $logoUrl;
+                            if (
+                                $logoUrl !== null &&
+                                (
+                                    ! is_string($logoUrl) ||
+                                    ! filter_var($logoUrl, FILTER_VALIDATE_URL)
+                                )
+                            ) {
+                                throw new UnexpectedValueException(
+                                    'Invalid WordPress brand logo URL.'
+                                );
+                            }
+
+                            $option['logo_url'] = $logoUrl;
+                        }
                     }
 
                     return $option;
@@ -286,6 +352,7 @@ class WordPressClient
                     [
                         'per_page' => 100,
                         'page' => $page,
+                        'hide_empty' => 1,
                     ]
                 )
                 ->throw();
