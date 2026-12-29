@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\ContactController;
+use App\Http\Controllers\Api\V1\MediaController;
 use App\Http\Controllers\Api\V1\ProductController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Route;
@@ -20,4 +21,7 @@ Route::prefix('v1')->group(function (): void {
         ->middleware('throttle:public-submissions');
 
     Route::get('/product-filters', [ProductController::class, 'filters']);
+
+    Route::get('/media/{id}', MediaController::class)
+        ->whereNumber('id');
 });

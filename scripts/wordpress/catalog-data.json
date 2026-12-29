@@ -1,0 +1,280 @@
+{
+  "brands": [
+    {
+      "slug": "cruz-azul",
+      "name": "Cruz Azul"
+    },
+    {
+      "slug": "cemix",
+      "name": "Cemix"
+    },
+    {
+      "slug": "sika",
+      "name": "Sika"
+    },
+    {
+      "slug": "deacero",
+      "name": "Deacero"
+    },
+    {
+      "slug": "rotoplas",
+      "name": "Rotoplas"
+    },
+    {
+      "slug": "crest",
+      "name": "Crest"
+    }
+  ],
+  "categories": [
+    {
+      "slug": "cementos-y-morteros",
+      "name": "Cementos y Morteros"
+    },
+    {
+      "slug": "aceros-y-refuerzos",
+      "name": "Aceros y Refuerzos"
+    },
+    {
+      "slug": "adhesivos-para-pisos",
+      "name": "Adhesivos para Pisos"
+    },
+    {
+      "slug": "boquillas-y-juntas",
+      "name": "Boquillas y Juntas"
+    },
+    {
+      "slug": "impermeabilizantes-y-selladores",
+      "name": "Impermeabilizantes y Selladores"
+    },
+    {
+      "slug": "estucos-y-recubrimientos",
+      "name": "Estucos y Recubrimientos"
+    },
+    {
+      "slug": "almacenamiento-de-agua",
+      "name": "Almacenamiento de Agua"
+    },
+    {
+      "slug": "aditivos-para-concreto",
+      "name": "Aditivos para Concreto"
+    }
+  ],
+  "products": [
+    {
+      "slug": "cemento-cruz-azul-cpc-30r-rs-50-kg",
+      "name": "Cemento Cruz Azul CPC 30R RS 50 kg",
+      "brand": "cruz-azul",
+      "category": "cementos-y-morteros",
+      "fileKey": "ca-cemento-cpc30",
+      "excerpt": "Cemento Tipo II CPC 30R RS de altas resistencias y bajo calor de hidratación para concreto simple, concreto armado, losas y cimentaciones. Presentación en saco de 50 kg.",
+      "content": "Cemento Portland Compuesto tipo II CPC 30R RS de Cementos Cruz Azul, recomendado para estructuras de concreto, pisos, banquetas, guarniciones y zonas que requieren durabilidad frente a ambientes agresivos. Elaborado bajo normas NMX C-414."
+    },
+    {
+      "slug": "mortero-cruz-azul-albanileria",
+      "name": "Mortero Cruz Azul para Albañilería 50 kg",
+      "brand": "cruz-azul",
+      "category": "cementos-y-morteros",
+      "fileKey": "ca-mortero-50",
+      "excerpt": "Cemento mortero diseñado para albañilería con gran plasticidad y adherencia para pegar tabique, block, piedra y aplanados. Saco de 50 kg.",
+      "content": "Cemento para albañilería de Cementos Cruz Azul que sustituye la mezcla tradicional de cemento y cal. Ofrece mayor volumen de obra, excelente retención de agua y plasticidad para junteo, pegado y enjarres."
+    },
+    {
+      "slug": "pegazulejo-cruz-azul-basic",
+      "name": "Pegazulejo Cruz Azul Basic",
+      "brand": "cruz-azul",
+      "category": "adhesivos-para-pisos",
+      "fileKey": "ca-estuco",
+      "excerpt": "Adhesivo en polvo para colocación en capa delgada de azulejos y cerámicos de media y alta absorción.",
+      "content": "Adhesivo en polvo elaborado a base de Cemento Portland Cruz Azul (gris o blanco) con polímeros químicos y cargas minerales. Ideal para colocar azulejos, losetas y recubrimientos cerámicos de media y alta absorción en capa delgada menor a 6 mm."
+    },
+    {
+      "slug": "pegazulejo-cruz-azul-super",
+      "name": "Pegazulejo Cruz Azul Súper",
+      "brand": "cruz-azul",
+      "category": "adhesivos-para-pisos",
+      "fileKey": "ca-cuarto",
+      "excerpt": "Adhesivo de alto poder adhesivo y fácil aplicación para azulejos, piedra natural y losetas de baja a alta absorción.",
+      "content": "Adhesivo en polvo Cruz Azul formulado con cemento Portland, polímeros modificadores y cargas minerales. Indicado para pegar azulejos, losetas y piedras naturales de baja, media y alta absorción en interiores y exteriores."
+    },
+    {
+      "slug": "cemix-psp-porcelanico",
+      "name": "Cemix PSP+ Porcelánico",
+      "brand": "cemix",
+      "category": "adhesivos-para-pisos",
+      "fileKey": "cemix-psp",
+      "excerpt": "Adhesivo de alto desempeño para instalación de porcelanato, cerámica y aplicaciones de piso sobre piso en zonas de tráfico.",
+      "content": "Adhesivo Cemix PSP+ Porcelánico diseñado para instalaciones exigentes de porcelanato y cerámica, con alta adherencia y trabajabilidad para aplicaciones residenciales y comerciales."
+    },
+    {
+      "slug": "cemix-boquillex-plus",
+      "name": "Cemix Boquillex Plus 10 kg",
+      "brand": "cemix",
+      "category": "boquillas-y-juntas",
+      "fileKey": "cemix-boquillex",
+      "excerpt": "Emboquillador reforzado multiusos con arena para juntas de 3 a 15 mm. Presentación en bulto de 10 kg.",
+      "content": "Boquilla Cemix Boquillex Plus con refuerzo y arena, formulada para no agrietarse, con mayor flexibilidad y color duradero en pisos sujetos a tráfico intenso. Disponible en varios colores."
+    },
+    {
+      "slug": "cemix-adeblok-plus",
+      "name": "Cemix Adeblok Plus",
+      "brand": "cemix",
+      "category": "estucos-y-recubrimientos",
+      "fileKey": "cemix-adeblok",
+      "excerpt": "Estuco modificado repelente al agua para recubrimiento y nivelación de muros de block, concreto, fibrocemento o panel de yeso.",
+      "content": "Estuco Cemix Adeblok Plus con propiedades repelentes al agua que corrige, nivela y protege muros interiores y exteriores con acabado fino y resistente."
+    },
+    {
+      "slug": "cemix-impercool-5-anos-fibratado",
+      "name": "Cemix Impercool 5 Años Fibratado",
+      "brand": "cemix",
+      "category": "impermeabilizantes-y-selladores",
+      "fileKey": "cemix-impercool",
+      "excerpt": "Impermeabilizante acrílico elastomérico, termo-reflejante y fibratado con garantía de 5 años. Presentaciones 19 L y 3.78 L.",
+      "content": "Impermeabilizante Cemix Impercool 5 Años Fibratado que protege techos y cubiertas de goteras, humedad y calor. Alta elongación que resiste movimientos por cambios térmicos, disponible en color blanco y terracota."
+    },
+    {
+      "slug": "sika-1-impermeabilizante-integral",
+      "name": "Sika-1 Impermeabilizante Integral",
+      "brand": "sika",
+      "category": "impermeabilizantes-y-selladores",
+      "fileKey": "sika-sika1",
+      "excerpt": "Impermeabilizante integral líquido para morteros y aplanados en cisternas, tanques de agua, albercas y muros.",
+      "content": "Aditivo líquido Sika-1 elaborado con sílice coloidal que actúa como impermeabilizante integral en morteros de recubrimiento, cimentaciones, sótanos, tanques y albercas."
+    },
+    {
+      "slug": "sikalatex-n-aditivo-para-morteros",
+      "name": "SikaLatex N Aditivo para Morteros",
+      "brand": "sika",
+      "category": "aditivos-para-concreto",
+      "fileKey": "sika-latex",
+      "excerpt": "Aditivo acrílico líquido mejorador de resistencia y adherencia para morteros, aplanados, estucos y sellador de superficies.",
+      "content": "Emulsión sintética a base de resinas acrílicas SikaLatex N que mejora la adherencia y durabilidad de mezclas base cemento sobre concreto, block, tabique y panel. Cumple ASTM C1059 Tipo I."
+    },
+    {
+      "slug": "sikaflex-construction-plus",
+      "name": "Sikaflex Construction+ Sellador de Poliuretano",
+      "brand": "sika",
+      "category": "boquillas-y-juntas",
+      "fileKey": "sika-sikaflex",
+      "excerpt": "Sellador elástico de poliuretano monocomponente para juntas de conexión y movimiento en fachadas de concreto y mampostería.",
+      "content": "Sikaflex Construction+ es un sellador elástico curado por humedad con capacidad de movimiento de ±35 % (ASTM C 719), ideal para sellado de juntas entre prefabricados, fachadas y mampostería."
+    },
+    {
+      "slug": "sikafill-233-cemento-plastico",
+      "name": "SikaFill-233 Cemento Plástico Acrílico",
+      "brand": "sika",
+      "category": "impermeabilizantes-y-selladores",
+      "fileKey": "sika-sikafill233",
+      "excerpt": "Cemento plástico acrílico base agua de alta adherencia para resanar fisuras, grietas y sellar juntas en concreto y muro.",
+      "content": "Masilla acrílica elástica SikaFill-233 de alta flexibilidad e impermeabilidad, recomendada para resanado previo a sistemas de impermeabilización, uniones de domos, bajantes y pretiles en interiores y exteriores."
+    },
+    {
+      "slug": "deacero-varilla-grado-42",
+      "name": "Deacero Varilla Corrugada Grado 42",
+      "brand": "deacero",
+      "category": "aceros-y-refuerzos",
+      "fileKey": "deacero-var42",
+      "excerpt": "Barra de acero corrugado Grado 42 para refuerzo de concreto en zapatas, columnas, trabes, castillos y losas.",
+      "content": "Varilla corrugada de acero laminada en caliente Grado 42 con corrugado en forma de W, disponible en diversos diámetros y presentaciones recta o doblada. Cumplimiento con norma NMX para refuerzo de zapatas, columnas, trabes, losas y castillos."
+    },
+    {
+      "slug": "deacero-varilla-grado-60",
+      "name": "Deacero Varilla Corrugada Grado 60",
+      "brand": "deacero",
+      "category": "aceros-y-refuerzos",
+      "fileKey": "deacero-var60",
+      "excerpt": "Varilla corrugada Grado 60 de alta resistencia para refuerzo estructural de concreto armado en obra.",
+      "content": "Varilla de acero Grado 60 diseñada para optimizar el refuerzo de concreto manteniendo especificaciones estructurales, láminada para alta adherencia y ductilidad en columnas, vigas y losas."
+    },
+    {
+      "slug": "deacero-malla-soldada",
+      "name": "Deacero Malla Soldada para Concreto",
+      "brand": "deacero",
+      "category": "aceros-y-refuerzos",
+      "fileKey": "deacero-malla-soldada",
+      "excerpt": "Malla cuadricular electrosoldada de alambre corrugado para refuerzo de pavimentos, losas y cimentaciones.",
+      "content": "Malla soldada Deacero fabricada con alambre corrugado Grado 50, fácil de instalar, reduce desperdicio de acero y tiempo de armado en losas de cimentación, pisos industriales y pavimentos."
+    },
+    {
+      "slug": "deacero-malla-hexagonal",
+      "name": "Deacero Malla Hexagonal Galvanizada",
+      "brand": "deacero",
+      "category": "aceros-y-refuerzos",
+      "fileKey": "deacero-hexagonal",
+      "excerpt": "Rollo de malla de alambre galvanizado entorchado en forma hexagonal para enjarres, aislantes y cercos.",
+      "content": "Malla hexagonal Deacero de alambre galvanizado de alta resistencia y recubrimiento protector, de fácil adaptación para refuerzo de enjarres, aislamientos térmicos y cercos complementarios."
+    },
+    {
+      "slug": "rotoplas-tinaco-plus-1100",
+      "name": "Tinaco Rotoplas Plus+ Equipado 1,100 litros",
+      "brand": "rotoplas",
+      "category": "almacenamiento-de-agua",
+      "fileKey": "rotoplas-tinaco-1100",
+      "excerpt": "Tinaco tricapa equipado para uso residencial de 1,100 litros con tecnología antibacterial y accesorios incluidos.",
+      "content": "Tinaco Rotoplas Plus+ equipado de 1,100 litros fabricado en polietileno tricapa con capa intermedia espumada aislante y capa interna antibacterial. Incluye accesorios de instalación."
+    },
+    {
+      "slug": "rotoplas-tinaco-plus-2000",
+      "name": "Tinaco Rotoplas Plus+ Equipado 2,000 litros",
+      "brand": "rotoplas",
+      "category": "almacenamiento-de-agua",
+      "fileKey": "rotoplas-tinaco-2",
+      "excerpt": "Tinaco equipado de gran capacidad de 2,000 litros para hogares y edificios con sistema antibacterial.",
+      "content": "Tinaco Rotoplas Plus+ de 2,000 litros en presentación equipada con válvula, flotador y accesorios. Diseño reforzado para almacenamiento confiable de agua."
+    },
+    {
+      "slug": "rotoplas-cisterna-1200",
+      "name": "Cisterna Rotoplas 1,200 litros",
+      "brand": "rotoplas",
+      "category": "almacenamiento-de-agua",
+      "fileKey": "rotoplas-cisterna-1",
+      "excerpt": "Cisterna azul de 1,200 litros con capa interna antibacterial para almacenamiento subterráneo de agua potable.",
+      "content": "Cisterna Rotoplas de 1,200 litros fabricada en polietileno de alta densidad con capa interior antibacterial para proteger la calidad del agua en instalaciones domésticas y comerciales."
+    },
+    {
+      "slug": "rotoplas-cisterna-bomba-inteligente",
+      "name": "Cisterna Rotoplas con Bomba Inteligente 1.2 HP 10,000 litros",
+      "brand": "rotoplas",
+      "category": "almacenamiento-de-agua",
+      "fileKey": "rotoplas-cisterna-2",
+      "excerpt": "Cisterna de gran capacidad de 10,000 litros integrada con bomba inteligente de 1.2 HP para presurización automática.",
+      "content": "Sistema Rotoplas de almacenamiento y presurización que combina cisterna de 10,000 litros con bomba inteligente de 1.2 HP para suministro de agua continuo en residencias y edificios."
+    },
+    {
+      "slug": "crest-porcelanato",
+      "name": "Crest Porcelanato 20 kg",
+      "brand": "crest",
+      "category": "adhesivos-para-pisos",
+      "fileKey": "crest-porcelanato",
+      "excerpt": "Adhesivo modificado para instalación de pisos y muros de porcelanato y cerámica. Saco de 20 kg en color blanco.",
+      "content": "Crest Porcelanato es un adhesivo base cemento Portland modificado con polímeros para losetas de alta, media, baja y nula absorción. Cumple ANSI A118.1 y A118.4."
+    },
+    {
+      "slug": "crest-total-mp",
+      "name": "Crest Total MP",
+      "brand": "crest",
+      "category": "adhesivos-para-pisos",
+      "fileKey": "crest-total-mp",
+      "excerpt": "Adhesivo modificado para porcelanato, cerámico, mármol y granito en interior y exterior. Presentaciones 20 y 25 kg.",
+      "content": "Adhesivo Crest Total MP con tecnología de fácil aplicación y fórmula antideslizante para muros. Permite también aplicación de piso sobre piso en interiores de tráfico ligero."
+    },
+    {
+      "slug": "crest-blanco-plus",
+      "name": "Crest Blanco Plus",
+      "brand": "crest",
+      "category": "adhesivos-para-pisos",
+      "fileKey": "crest-blanco-plus",
+      "excerpt": "Adhesivo base cemento modificado para porcelanato y cerámico con fórmula antideslizante en muros. Saco de 20 kg.",
+      "content": "Crest Blanco Plus ofrece mayor trabajabilidad y adherencia para instalación de pisos y muros residenciales interiores de alta, media, baja y nula absorción."
+    },
+    {
+      "slug": "crest-porcelanico-ultradelgado-xxl",
+      "name": "Crest Porcelánico Ultradelgado XXL 15 kg",
+      "brand": "crest",
+      "category": "adhesivos-para-pisos",
+      "fileKey": "crest-ultradelgado",
+      "excerpt": "Adhesivo ligero altamente modificado para láminas y paneles de porcelanato y cerámico de gran formato. Saco de 15 kg.",
+      "content": "Crest Porcelánico Ultradelgado XXL con tecnología mousse-like y tiempo abierto extendido, diseñado para instalar piezas de formato XXL en piso, muro y plafón."
+    }
+  ]
+}

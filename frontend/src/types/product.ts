@@ -4,6 +4,7 @@ export interface Product {
   slug: string
   brand: string | null
   categories: string[]
+  image_url?: string | null
 }
 
 export interface ProductPagination {

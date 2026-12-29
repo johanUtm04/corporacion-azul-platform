@@ -14,7 +14,7 @@ const productImages: Record<number, string> = {
 
 export default function ProductCard({ product }: ProductCardProps) {
   const [imageFailed, setImageFailed] = useState(false)
-  const imageSrc = productImages[product.id]
+  const imageSrc = product.image_url || productImages[product.id]
 
   return (
     <article className="product-card">
@@ -24,6 +24,8 @@ export default function ProductCard({ product }: ProductCardProps) {
             src={imageSrc}
             alt={product.name}
             className="product-card-image"
+            loading="lazy"
+            decoding="async"
             onError={() => setImageFailed(true)}
           />
         ) : (

@@ -65,7 +65,34 @@ class ProductNormalizer
             'slug' => $product['slug'],
             'brand' => $brand,
             'categories' => $categories,
+            'image_url' => $this->resolveImageUrl($product),
         ];
+    }
+
+    /**
+     * Resolve featured media proxy URL (served by Laravel to avoid WP Basic Auth on <img>).
+     */
+    private function resolveImageUrl(array $product): ?string
+    {
+        $mediaId = null;
+
+        $embedded = $product['_embedded']['wp:featuredmedia'][0] ?? null;
+        if (
+            is_array($embedded) &&
+            isset($embedded['id']) &&
+            is_int($embedded['id']) &&
+            $embedded['id'] > 0
+        ) {
+            $mediaId = $embedded['id'];
+        } elseif (
+            isset($product['featured_media']) &&
+            is_int($product['featured_media']) &&
+            $product['featured_media'] > 0
+        ) {
+            $mediaId = $product['featured_media'];
+        }
+
+        return $mediaId !== null ? url('/api/v1/media/'.$mediaId) : null;
     }
 
     private function decode(string $value): string
