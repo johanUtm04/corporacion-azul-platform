@@ -138,12 +138,6 @@
   font-weight: 800;
 }
 
-.product-card-id {
-  color: var(--color-muted);
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-
 .product-card-category {
   display: block;
   margin-top: 12px;

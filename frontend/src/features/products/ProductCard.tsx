@@ -54,9 +54,6 @@ export default function ProductCard({ product }: ProductCardProps) {
         <span className="product-card-brand">
           {product.brand ?? 'Sin marca'}
         </span>
-        <span className="product-card-id">
-          #{product.id}
-        </span>
       </div>
 
       <div className="product-card-content">
