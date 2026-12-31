@@ -10,8 +10,6 @@ import {
   buildWhatsAppUrl,
 } from '../../features/contact/whatsapp'
 import {
-  CORPORATE_ALT_PHONE_DISPLAY,
-  CORPORATE_ALT_PHONE_E164,
   CORPORATE_EMAIL,
   CORPORATE_HOURS,
   CORPORATE_PHONE_DISPLAY,
@@ -141,13 +139,7 @@ export default function ContactPage() {
                 <div className="contact-direct-item">
                   <h3>Atención Comercial</h3>
                   <a href={`tel:${CORPORATE_PHONE_E164}`}>
-                    +52 {CORPORATE_PHONE_DISPLAY}
-                  </a>
-                  <a
-                    href={`tel:${CORPORATE_ALT_PHONE_E164}`}
-                    className="contact-direct-secondary"
-                  >
-                    {CORPORATE_ALT_PHONE_DISPLAY}
+                    {CORPORATE_PHONE_DISPLAY}
                   </a>
                 </div>
 

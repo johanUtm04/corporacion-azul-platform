@@ -1,8 +1,8 @@
 // WhatsApp floating button configuration.
-// Official corporate WhatsApp number published on https://corporacionazul.com.mx/
-// (Joinchat widget telephone: 5213316016092). International format (country code + number).
+// Safe non-official placeholder until production launch is approved, so no messages
+// reach the corporate team during staging/portfolio review.
 
-export const WHATSAPP_PHONE_NUMBER = '523316016092'
+export const WHATSAPP_PHONE_NUMBER = '525500000000'
 export const WHATSAPP_MESSAGE =
   'Hola, me gustaría recibir información sobre sus productos.'
 
