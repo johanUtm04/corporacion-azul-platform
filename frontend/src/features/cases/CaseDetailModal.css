@@ -1,0 +1,136 @@
+.case-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(9, 39, 73, 0.58);
+}
+
+.case-modal {
+  width: 100%;
+  max-width: 780px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.case-modal-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.case-modal-sector {
+  color: var(--color-primary);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.case-modal-close {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--color-primary-dark);
+  font-size: 1.45rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.case-modal-close:hover {
+  background: var(--color-background);
+}
+
+.case-modal-scroll {
+  overflow-y: auto;
+}
+
+.case-modal-image {
+  display: block;
+  width: 100%;
+  height: 280px;
+  object-fit: cover;
+}
+
+.case-modal-body {
+  padding: 26px 30px 30px;
+}
+
+.case-modal-body h2 {
+  margin: 0 0 20px;
+  color: var(--color-primary-dark);
+  font-size: 1.6rem;
+  line-height: 1.25;
+}
+
+.case-modal-block h3,
+.case-modal-materials h3 {
+  margin: 0 0 6px;
+  color: var(--color-primary);
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.case-modal-block p {
+  margin: 0 0 18px;
+  color: var(--color-text);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.case-modal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.case-modal-cat-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 5px;
+  background: #eef4fb;
+  color: var(--color-primary);
+  border: 1px solid #d2e1f2;
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.case-modal-cat-link:hover {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.case-modal-actions {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+@media (max-width: 640px) {
+  .case-modal-image {
+    height: 200px;
+  }
+
+  .case-modal-body {
+    padding: 22px 20px 24px;
+  }
+}

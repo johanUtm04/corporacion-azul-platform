@@ -1,10 +1,14 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import {
+  CORPORATE_EMAIL,
+  CORPORATE_PHONE_DISPLAY,
+  CORPORATE_PHONE_E164,
+} from '../../lib/contactInfo'
 import './TopContactBar.css'
 
-// Test contact data for staging review (replace with official phone/email before production).
-const CONTACT_PHONE = '443322110101'
-const CONTACT_EMAIL = 'staging@corporacionazul.com'
+const CONTACT_PHONE = CORPORATE_PHONE_DISPLAY
+const CONTACT_EMAIL = CORPORATE_EMAIL
 
 type ItemKind = 'route' | 'tel' | 'mailto'
 
@@ -31,7 +35,7 @@ const contactItems: ContactItem[] = [
   {
     key: 'phone',
     kind: 'tel',
-    href: `tel:${CONTACT_PHONE}`,
+    href: `tel:${CORPORATE_PHONE_E164}`,
     fullText: CONTACT_PHONE,
     shortText: 'Llamar',
     ariaLabel: `Llamar al ${CONTACT_PHONE}`,

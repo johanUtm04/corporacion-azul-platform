@@ -17,6 +17,7 @@ import Select from '../../components/ui/Select/Select'
 import Textarea from '../../components/ui/Textarea/Textarea'
 import SectionLoader from '../../components/ui/SectionLoader/SectionLoader'
 import SubjectIcon from './SubjectIcon'
+import { usePrivacyNotice } from '../../components/layout/privacyNotice'
 
 const initialValues = {
   first_name: '',
@@ -49,7 +50,12 @@ const subjectOptions = contactSubjects.map((subject) => ({
   label: subject,
 }))
 
-export default function ContactForm() {
+interface ContactFormProps {
+  subjectRequest?: { value: string; tick: number } | null
+}
+
+export default function ContactForm({ subjectRequest = null }: ContactFormProps) {
+  const { openPrivacyNotice } = usePrivacyNotice()
   const serverErrorFocusRef = useRef<Field | null>(null)
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState<FieldErrors>({})
@@ -74,6 +80,23 @@ export default function ContactForm() {
     }))
 
     setFeedback(null)
+  }
+
+  // Adjust state when an external channel card requests a subject (React render-phase sync).
+  const [lastHandledTick, setLastHandledTick] = useState(0)
+  if (subjectRequest && subjectRequest.tick !== lastHandledTick) {
+    setLastHandledTick(subjectRequest.tick)
+    const isValid = contactSubjects.some(
+      (subject) => subject === subjectRequest.value
+    )
+    if (isValid) {
+      setValues((current) => ({
+        ...current,
+        subject: subjectRequest.value,
+      }))
+      setErrors((current) => ({ ...current, subject: undefined }))
+      setFeedback(null)
+    }
   }
 
   useEffect(() => {
@@ -280,7 +303,20 @@ export default function ContactForm() {
             }
             disabled={submitting}
           />
-          He leído y acepto el Aviso de Privacidad.
+          <span>
+            He leído y acepto el{' '}
+            <button
+              type="button"
+              className="contact-privacy-link"
+              onClick={(event) => {
+                event.preventDefault()
+                openPrivacyNotice()
+              }}
+            >
+              Aviso de Privacidad
+            </button>
+            .
+          </span>
         </label>
 
         {errors.privacy_accepted && (

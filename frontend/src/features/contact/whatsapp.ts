@@ -1,8 +1,8 @@
 // WhatsApp floating button configuration.
-// TODO: Replace the test phone number with the official corporate WhatsApp number
-// before enabling in production. Use international format (country code + number).
+// Official corporate WhatsApp number published on https://corporacionazul.com.mx/
+// (Joinchat widget telephone: 5213316016092). International format (country code + number).
 
-export const WHATSAPP_PHONE_NUMBER = '525500000000'
+export const WHATSAPP_PHONE_NUMBER = '523316016092'
 export const WHATSAPP_MESSAGE =
   'Hola, me gustaría recibir información sobre sus productos.'
 

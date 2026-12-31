@@ -5,7 +5,10 @@
 /* Page container */
 
 .catalog-page {
-  padding: 30px 0 90px;
+  width: 100%;
+  max-width: var(--container-width);
+  margin: 0 auto;
+  padding: 56px 32px 90px;
 }
 
 /* Section label */
