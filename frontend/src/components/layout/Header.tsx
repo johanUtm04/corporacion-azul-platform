@@ -59,9 +59,16 @@ export default function Header() {
           </ul>
         </nav>
 
-        <NavLink to="/contacto" className="header-cta brand-arrow-host">
-        Solicitar información
-        <BrandArrow direction="up-right" />
+        <NavLink
+          to="/contacto"
+          className={({ isActive }) =>
+            `header-cta brand-arrow-host${
+              isActive ? ' header-cta--active' : ''
+            }`
+          }
+        >
+          Contacto
+          <BrandArrow direction="up-right" />
         </NavLink>
 
         <button

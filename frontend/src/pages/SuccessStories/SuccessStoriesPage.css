@@ -1,56 +1,160 @@
-/* Scoped header typography for /casos-de-exito only (keeps other catalog-* pages unchanged) */
+/* Casos de éxito — fused layout (Figma structure + corporate skin) */
 
-.success-stories-catalog-page .section-eyebrow.catalog-eyebrow {
-  font-size: 0.88rem;
+.cases-featured-section,
+.cases-grid-section {
+  scroll-margin-top: 140px;
 }
 
-.success-stories-catalog-page .catalog-description {
-  max-width: 620px;
-  font-size: 1.16rem;
-  line-height: 1.65;
+.case-featured-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
 }
 
-.success-stories-empty {
+.case-featured-media {
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  box-shadow: var(--shadow-md);
+  background: #e8eff8;
+}
+
+.case-featured-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.case-featured-sector {
+  margin: 0 0 10px;
+  color: var(--color-primary-dark);
+  font-size: clamp(1.35rem, 2vw, 1.65rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.case-featured-subtitle {
+  margin: 0 0 24px;
+  color: var(--color-heading);
+  font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+  font-weight: 500;
+  line-height: 1.45;
+  text-transform: uppercase;
+}
+
+.case-featured-block {
+  margin-bottom: 20px;
+}
+
+.case-block-label {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding-bottom: 2px;
+  border-bottom: 2px solid var(--color-primary-dark);
+  color: var(--color-primary-dark);
+  font-size: 1rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.case-featured-block p {
+  margin: 8px 0 0;
+  color: var(--color-text);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.cases-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.case-card {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-4);
-
-  max-width: 720px;
-  margin-top: var(--space-12);
-  padding: var(--space-8);
-
-  background: var(--color-background);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  background: #ffffff;
+  border: 1px solid #e2eaf3;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.success-stories-empty h2 {
-  margin: 0;
-
-  color: var(--color-heading);
-  font-size: clamp(1.4rem, 3vw, 1.8rem);
-  line-height: 1.3;
+.case-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
 }
 
-.success-stories-empty p {
-  max-width: 520px;
-  margin: 0 0 var(--space-2);
-
-  color: var(--color-text);
-  font-size: 0.95rem;
-  line-height: 1.7;
+.case-card-media {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #e8eff8;
 }
 
-@media (max-width: 640px) {
-  .success-stories-empty {
-    margin-top: var(--space-8);
-    padding: var(--space-6);
+.case-card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.case-card-body {
+  flex: 1;
+  padding: 20px 22px 6px;
+  text-align: center;
+}
+
+.case-card-sector {
+  display: block;
+  color: var(--color-primary);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.case-card-body h3 {
+  margin: 8px 0 0;
+  color: var(--color-primary-dark);
+  font-size: 1.05rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.case-card-footer {
+  padding: 18px 22px 24px;
+  display: flex;
+  justify-content: center;
+}
+
+@media (max-width: 960px) {
+  .case-featured-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
   }
 
-  .success-stories-empty .btn-primary {
-    width: 100%;
-    justify-content: center;
-    text-align: center;
+  .cases-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .cases-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .case-card {
+    transition: none;
+  }
+
+  .case-card:hover {
+    transform: none;
   }
 }

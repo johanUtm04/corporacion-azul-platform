@@ -1,6 +1,6 @@
 // WhatsApp floating button configuration.
-// TODO: Replace the test phone number with the official corporate WhatsApp number
-// before enabling in production. Use international format (country code + number).
+// Safe non-official placeholder until production launch is approved, so no messages
+// reach the corporate team during staging/portfolio review.
 
 export const WHATSAPP_PHONE_NUMBER = '525500000000'
 export const WHATSAPP_MESSAGE =

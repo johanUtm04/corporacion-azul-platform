@@ -1,20 +1,29 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import BrandArrow from '../../components/ui/BrandArrow/BrandArrow'
+import { getLocalProductImage } from './catalogSnapshot'
 import type { Product } from '../../types/product'
 
 type ProductCardProps = {
   product: Product
 }
 
-// Temporary local images, indexed by WordPress product ID.
-const productImages: Record<number, string> = {
-  10: '/images/products/cemento-cruz-azul-50kg.webp',
-}
-
 export default function ProductCard({ product }: ProductCardProps) {
+  const localImage = getLocalProductImage(product.slug)
+  const [useRemote, setUseRemote] = useState(false)
   const [imageFailed, setImageFailed] = useState(false)
-  const imageSrc = product.image_url || productImages[product.id]
+
+  const imageSrc = useRemote
+    ? product.image_url || undefined
+    : localImage || product.image_url || undefined
+
+  function handleImageError() {
+    if (!useRemote && product.image_url) {
+      setUseRemote(true)
+    } else {
+      setImageFailed(true)
+    }
+  }
 
   return (
     <article className="product-card">
@@ -26,7 +35,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             className="product-card-image"
             loading="lazy"
             decoding="async"
-            onError={() => setImageFailed(true)}
+            onError={handleImageError}
           />
         ) : (
           <div className="product-card-placeholder">
@@ -50,17 +59,18 @@ export default function ProductCard({ product }: ProductCardProps) {
         )}
       </div>
 
-      <div className="product-card-top">
-        <span className="product-card-brand">
-          {product.brand ?? 'Sin marca'}
-        </span>
-      </div>
-
       <div className="product-card-content">
-        <span className="product-card-category">
-          {product.categories.join(' · ') || 'Sin categoría'}
-        </span>
-        <h2>{product.name}</h2>
+        <h2 className="product-card-name">{product.name}</h2>
+
+        <p className="product-card-brand-line">
+          Marca: <strong>{product.brand ?? 'Sin marca'}</strong>
+        </p>
+
+        {product.categories.length > 0 && (
+          <span className="product-card-category">
+            {product.categories.join(' · ')}
+          </span>
+        )}
       </div>
 
       <Link to="/contacto" className="product-card-link brand-arrow-host">

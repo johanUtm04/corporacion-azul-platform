@@ -1,146 +1,201 @@
-﻿import { Link } from 'react-router'
+﻿import { useState } from 'react'
+import { Link } from 'react-router'
+import PageHeroSplit from '../../components/marketing/PageHeroSplit'
+import NumberedFeatureStrip from '../../components/marketing/NumberedFeatureStrip'
+import CtaBanner from '../../components/marketing/CtaBanner'
 import ContactForm from '../../features/contact/ContactForm'
-import SectionEyebrow from '../../components/ui/SectionEyebrow/SectionEyebrow'
-import HeaderBlueprint from '../../components/ui/HeaderBlueprint/HeaderBlueprint'
+import MexicoMapSvg from '../../features/branches/MexicoMapSvg'
+import { branches } from '../../features/branches/branches'
+import {
+  buildWhatsAppUrl,
+} from '../../features/contact/whatsapp'
+import {
+  CORPORATE_EMAIL,
+  CORPORATE_HOURS,
+  CORPORATE_PHONE_DISPLAY,
+  CORPORATE_PHONE_E164,
+  CORPORATE_WHATSAPP_DISPLAY,
+  CORPORATE_WHATSAPP_PHONE,
+} from '../../lib/contactInfo'
 import './ContactPage.css'
 
+const channelCards = [
+  {
+    number: '01.',
+    title: 'Ventas',
+    description: 'Solicita información sobre productos o cotizaciones.',
+    subject: 'Solicitar cotización',
+  },
+  {
+    number: '02.',
+    title: 'Sucursales',
+    description: 'Encuentra el punto de atención más cercano.',
+    subject: 'Consultar sucursales y cobertura',
+  },
+  {
+    number: '03.',
+    title: 'Atención general',
+    description: 'Resuelve dudas sobre nuestros productos y servicios.',
+    subject: 'Atención al cliente',
+  },
+]
+
 export default function ContactPage() {
+  const [subjectRequest, setSubjectRequest] = useState<{
+    value: string
+    tick: number
+  } | null>(null)
+
+  function scrollToForm() {
+    const target = document.getElementById('formulario-contacto')
+    if (!target) return
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    target.scrollIntoView({
+      behavior: reduced ? 'auto' : 'smooth',
+      block: 'start',
+    })
+  }
+
+  function handleChannelSelect(index: number) {
+    const channel = channelCards[index]
+    if (!channel) return
+
+    setSubjectRequest((current) => ({
+      value: channel.subject,
+      tick: (current?.tick ?? 0) + 1,
+    }))
+    scrollToForm()
+  }
+
   return (
-    <section
-      className="catalog-page contact-catalog-page"
-      aria-labelledby="contact-page-title"
-    >
-      <HeaderBlueprint />
-      <SectionEyebrow className="catalog-eyebrow">
-        ESTAMOS PARA AYUDARTE
-      </SectionEyebrow>
-
-      <h1 id="contact-page-title">Contacto</h1>
-
-      <p className="catalog-description">
-        ¿Tienes alguna pregunta sobre nuestros productos,
-        sucursales o servicios? Envíanos un mensaje.
-      </p>
-
-      <div className="contact-page-layout">
-        <div className="contact-page-form-col">
-          <ContactForm />
-        </div>
-
-        <aside
-          className="contact-side-panel"
-          aria-label="Cómo trabajamos tu solicitud"
-        >
-          <div className="contact-side-signature" aria-hidden="true">
-            <span className="contact-side-signature-blue" />
-            <span className="contact-side-signature-red" />
-          </div>
-
-          <h2>Hablemos de tu proyecto</h2>
-
-          <p className="contact-side-intro">
-            Cuéntanos qué materiales buscas o qué necesitas
-            para tu obra. Te atendemos de forma directa.
-          </p>
-
-          <h3 className="contact-side-subtitle">¿Cómo seguimos?</h3>
-
-          <ol className="contact-steps">
-            <li>
-              <span className="contact-step-number" aria-hidden="true">01</span>
-              <div>
-                <strong>Recibimos tu mensaje</strong>
-                <p>Tu solicitud llega directo a nuestro equipo.</p>
-              </div>
-            </li>
-
-            <li>
-              <span className="contact-step-number" aria-hidden="true">02</span>
-              <div>
-                <strong>Revisamos tu solicitud</strong>
-                <p>Revisamos materiales, marcas y cobertura para tu zona.</p>
-              </div>
-            </li>
-
-            <li>
-              <span className="contact-step-number contact-step-number--accent" aria-hidden="true">03</span>
-              <div>
-                <strong>Te contactamos</strong>
-                <p>Un asesor te responde para cotizar o agendar entrega.</p>
-              </div>
-            </li>
-          </ol>
-
-          <div className="contact-side-links">
-            <Link to="/sucursales" className="contact-side-link">
-              <span className="contact-side-link-icon" aria-hidden="true">
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                  <circle cx="12" cy="10" r="3" />
-                </svg>
-              </span>
-              <span className="contact-side-link-text">
-                <strong>Buscar una sucursal</strong>
-                <small>Encuéntrala en el mapa interactivo</small>
-              </span>
-              <span className="contact-side-arrow" aria-hidden="true">→</span>
-            </Link>
-
-            <Link to="/marcas" className="contact-side-link">
-              <span className="contact-side-link-icon" aria-hidden="true">
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
-                  <path d="m3.3 7 8.7 5 8.7-5" />
-                  <path d="M12 22V12" />
-                </svg>
-              </span>
-              <span className="contact-side-link-text">
-                <strong>Ver marcas aliadas</strong>
-                <small>Conoce el portafolio que distribuimos</small>
-              </span>
-              <span className="contact-side-arrow" aria-hidden="true">→</span>
-            </Link>
-          </div>
-
-          <svg
-            className="contact-side-watermark"
-            width="220"
-            height="180"
-            viewBox="0 0 220 180"
-            fill="none"
-            aria-hidden="true"
+    <div className="mkt-page contact-figma-page">
+      <PageHeroSplit
+        eyebrow="CONTACTO"
+        titleLines={['Hablemos sobre tu', 'proyecto']}
+        description="Nuestro equipo está listo para orientarte y ayudarte a encontrar la opción adecuada."
+        image="/images/projects/technical-blueprints.webp"
+        imageAlt="Especialista elaborando planos técnicos de construcción"
+        headingId="contact-page-title"
+        actions={
+          <a
+            href="#formulario-contacto"
+            className="mkt-btn mkt-btn--primary"
+            onClick={(event) => {
+              event.preventDefault()
+              scrollToForm()
+            }}
           >
-            <path
-              d="M10 170L110 70L210 170"
-              stroke="#ffffff"
-              strokeWidth="26"
-            />
-            <path
-              d="M10 115L110 15L210 115"
-              stroke="#c92f3b"
-              strokeWidth="26"
-            />
-          </svg>
-        </aside>
-      </div>
-    </section>
+            Contáctanos
+          </a>
+        }
+      />
+
+      <section className="mkt-section contact-channels-band" aria-label="Canales de atención">
+        <div className="mkt-container">
+          <NumberedFeatureStrip
+            items={channelCards}
+            columns={3}
+            onItemClick={handleChannelSelect}
+          />
+        </div>
+      </section>
+
+      <section
+        id="formulario-contacto"
+        className="mkt-section mkt-section--tint contact-form-section"
+        aria-labelledby="contact-form-section-title"
+      >
+        <div className="mkt-container">
+          <div className="contact-figma-split">
+            <div className="contact-figma-form-col">
+              <h2 id="contact-form-section-title" className="contact-col-heading">
+                Contáctanos
+              </h2>
+
+              <div className="contact-underline-scope">
+                <ContactForm subjectRequest={subjectRequest} />
+              </div>
+            </div>
+
+            <aside className="contact-direct-col" aria-labelledby="contact-direct-title">
+              <h2 id="contact-direct-title" className="contact-col-heading">
+                ¿Prefieres hablar directamente?
+              </h2>
+
+              <div className="contact-direct-list">
+                <div className="contact-direct-item">
+                  <h3>WhatsApp</h3>
+                  <a
+                    href={buildWhatsAppUrl(CORPORATE_WHATSAPP_PHONE)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Escribir por WhatsApp a Corporación Azul (se abre en pestaña nueva)"
+                  >
+                    {CORPORATE_WHATSAPP_DISPLAY}
+                  </a>
+                </div>
+
+                <div className="contact-direct-item">
+                  <h3>Atención Comercial</h3>
+                  <a href={`tel:${CORPORATE_PHONE_E164}`}>
+                    {CORPORATE_PHONE_DISPLAY}
+                  </a>
+                </div>
+
+                <div className="contact-direct-item">
+                  <h3>Correo</h3>
+                  <a href={`mailto:${CORPORATE_EMAIL}`} className="contact-direct-email">
+                    {CORPORATE_EMAIL}
+                  </a>
+                </div>
+
+                <div className="contact-direct-item">
+                  <h3>Horario:</h3>
+                  <p>{CORPORATE_HOURS}</p>
+                </div>
+              </div>
+
+              <div className="contact-direct-followup">
+                <h3>¿Cómo seguimos tu solicitud?</h3>
+                <ol>
+                  <li>
+                    <strong>Recibimos tu mensaje</strong> y lo canalizamos con el equipo comercial.
+                  </li>
+                  <li>
+                    <strong>Revisamos materiales y cobertura</strong> en tu zona o sucursal.
+                  </li>
+                  <li>
+                    <strong>Te contactamos</strong> para cotizar o agendar entrega.
+                  </li>
+                </ol>
+
+                <div className="contact-direct-links">
+                  <Link to="/sucursales" className="contact-followup-link">
+                    Buscar una sucursal
+                  </Link>
+                  <Link to="/marcas" className="contact-followup-link">
+                    Ver marcas aliadas
+                  </Link>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <CtaBanner
+        title="¿Buscas una sucursal?"
+        description="Encuentra el punto de atención más cercano a tu proyecto."
+        buttonLabel="Ver sucursales"
+        to="/sucursales"
+        media={
+          <MexicoMapSvg
+            branches={branches}
+            label="Mapa de México con las sucursales de Corporación Azul"
+          />
+        }
+      />
+    </div>
   )
 }
