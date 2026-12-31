@@ -1,10 +1,11 @@
 import type { ContactFormData } from '../../features/contact/contactSchema'
+import { z } from 'zod'
 
-interface ContactApiResponse {
-  success?: boolean
-  message?: string
-  errors?: Record<string, string[]>
-}
+const contactApiResponseSchema = z.object({
+  success: z.boolean().optional(),
+  message: z.string().optional(),
+  errors: z.record(z.string(), z.array(z.string())).optional(),
+})
 
 export class ContactApiError extends Error {
   status: number
@@ -55,8 +56,9 @@ export async function submitContact(
     )
   }
 
-  const result: ContactApiResponse | null =
-    await response.json().catch(() => null)
+  const raw: unknown = await response.json().catch(() => null)
+  const parsed = contactApiResponseSchema.safeParse(raw)
+  const result = parsed.success ? parsed.data : null
 
   if (response.status === 422) {
     throw new ContactApiError(

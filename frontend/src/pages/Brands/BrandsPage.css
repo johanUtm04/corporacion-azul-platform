@@ -1,88 +1,154 @@
-.brands-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-6);
-  margin: var(--space-8) 0 0;
-  padding: 0;
-  list-style: none;
+﻿/* Marcas â€” fused Figma specialty + brand catalog layout */
+
+.brands-general-section {
+  scroll-margin-top: 150px;
 }
 
-.brands-card {
-  background: var(--color-background);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-
-  transition:
-    border-color var(--transition-normal),
-    box-shadow var(--transition-normal);
+.mkt-feature-card--brand .mkt-feature-media {
+  width: 138px;
+  height: 108px;
+  background: #ffffff;
+  border: 1px solid #eef3f9;
 }
 
-.brands-card:hover {
-  border-color: var(--color-primary);
-  box-shadow: var(--shadow-sm);
-}
-
-.brands-card-link {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-4);
-
-  min-height: 190px;
-  padding: var(--space-6);
-
-  color: inherit;
-  text-decoration: none;
-  text-align: center;
-}
-
-.brands-card-link:focus-visible {
-  outline: 3px solid var(--color-accent);
-  outline-offset: -3px;
-}
-
-.brands-card-logo {
-  display: block;
-  width: 100%;
-  max-width: 220px;
-  height: 100px;
+.mkt-feature-card--brand .mkt-feature-media img {
+  max-height: 84px;
+  max-width: 100%;
+  width: auto;
   object-fit: contain;
 }
 
-.brands-card h2 {
+.brands-grid-figma {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.brands-card-figma {
+  background: #ffffff;
+  border: 1px solid #e2eaf3;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.brands-card-figma:hover {
+  transform: translateY(-4px);
+  border-color: #b8cde5;
+  box-shadow: var(--shadow-md);
+}
+
+.brands-card-link-figma {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 290px;
+}
+
+.brands-card-logo-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 168px;
+  padding: 24px 26px;
+  background: #ffffff;
+  border-bottom: 1px solid #eef3f9;
+}
+
+.brands-card-logo {
+  max-width: 100%;
+  max-height: 108px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.brands-card-monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: #eef4fb;
+  color: var(--color-primary);
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.brands-card-body {
+  flex: 1;
+  padding: 18px 20px 8px;
+}
+
+.brands-card-body h2 {
   margin: 0;
   color: var(--color-primary-dark);
-  font-size: clamp(1.2rem, 2vw, 1.5rem);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.brands-card-specialty {
+  margin: 8px 0 0;
+  color: var(--color-primary);
+  font-size: 0.88rem;
+  font-weight: 800;
   line-height: 1.35;
 }
 
 .brands-card-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 20px 20px;
+  padding: 10px 14px;
+  border: 1px solid #d4e1f0;
+  border-radius: 5px;
   color: var(--color-primary);
-  font-size: 0.8rem;
+  font-size: 0.84rem;
   font-weight: 800;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-@media (max-width: 900px) {
-  .brands-grid {
+.brands-card-link-figma:hover .brands-card-action {
+  background: var(--color-primary);
+  color: #ffffff;
+  border-color: var(--color-primary);
+}
+
+@media (max-width: 1024px) {
+  .brands-grid-figma {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 640px) {
-  .brands-grid {
+  .brands-grid-figma {
     grid-template-columns: 1fr;
-    gap: var(--space-4);
   }
 
-  .brands-card-link {
-    min-height: 150px;
+  .mkt-feature-card--brand .mkt-feature-media {
+    width: 96px;
+    height: 88px;
+  }
+
+  .mkt-feature-card--brand .mkt-feature-media img {
+    max-height: 64px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .brands-card {
+  .brands-card-figma {
     transition: none;
+  }
+
+  .brands-card-figma:hover {
+    transform: none;
   }
 }

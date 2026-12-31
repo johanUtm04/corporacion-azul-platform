@@ -1,0 +1,52 @@
+.mexico-map-svg-wrap {
+  width: 100%;
+  line-height: 0;
+}
+
+.mexico-map-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.mexico-map-dot {
+  fill: var(--color-accent);
+  stroke: #ffffff;
+  stroke-width: 2.5;
+  transition: r 0.2s ease, fill 0.2s ease;
+}
+
+.mexico-map-dot--selected {
+  fill: var(--color-primary-dark);
+  stroke: var(--color-accent);
+  stroke-width: 3;
+}
+
+.mexico-map-marker-btn {
+  cursor: pointer;
+  outline: none;
+}
+
+.mexico-map-marker-btn:focus-visible .mexico-map-dot,
+.mexico-map-marker-btn:hover .mexico-map-dot {
+  fill: var(--color-primary);
+  stroke: var(--color-accent);
+  stroke-width: 3;
+}
+
+.mexico-map-user-halo {
+  fill: rgba(16, 59, 112, 0.2);
+}
+
+.mexico-map-user-dot {
+  fill: #1d6fd1;
+  stroke: #ffffff;
+  stroke-width: 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mexico-map-dot {
+    transition: none;
+  }
+}

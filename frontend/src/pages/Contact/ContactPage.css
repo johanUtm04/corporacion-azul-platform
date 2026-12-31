@@ -1,0 +1,264 @@
+﻿/* Contacto â€” Figma split layout + corporate form & real channels */
+
+.contact-channels-band {
+  padding: 38px 0;
+}
+
+.contact-form-section {
+  scroll-margin-top: 150px;
+}
+
+.contact-figma-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 52px;
+  align-items: start;
+}
+
+.contact-col-heading {
+  margin: 0 0 26px;
+  color: var(--color-primary-dark);
+  font-size: clamp(1.55rem, 2.2vw, 2.05rem);
+  font-weight: 800;
+  line-height: 1.22;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+}
+
+/* Figma underline fields + boxed message, scoped to this form only */
+.contact-underline-scope .contact-form.contact-form--branded {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+.contact-underline-scope .contact-form.contact-form--branded::before {
+  display: none;
+}
+
+.contact-underline-scope .contact-form--branded .contact-subject-fieldset {
+  margin: 0 0 24px;
+  padding: 0 0 22px;
+  border-bottom: 1px solid #dfe8f3;
+}
+
+.contact-underline-scope .contact-subject-fieldset legend {
+  font-size: 0.95rem;
+  margin-bottom: 12px;
+}
+
+.contact-underline-scope .contact-subject-card {
+  min-height: 56px;
+  padding: 8px 10px;
+}
+
+.contact-underline-scope .contact-subject-icon {
+  width: 30px;
+  height: 30px;
+}
+
+.contact-underline-scope .contact-subject-label {
+  font-size: 0.78rem;
+}
+
+.contact-underline-scope .contact-form-grid {
+  gap: 18px 26px;
+  margin-bottom: 20px;
+}
+
+.contact-underline-scope .contact-form--branded .ui-input-field,
+.contact-underline-scope .contact-form--branded .ui-select-field {
+  gap: 6px;
+}
+
+.contact-underline-scope .contact-form--branded .ui-input,
+.contact-underline-scope .contact-form--branded .ui-select {
+  border: none;
+  border-bottom: 2px solid #aebfd4;
+  border-radius: 0;
+  background-color: transparent;
+  padding: 8px 2px;
+  min-height: 44px;
+  font-size: 0.95rem;
+}
+
+.contact-underline-scope .contact-form--branded .ui-input:hover:not(:disabled),
+.contact-underline-scope .contact-form--branded .ui-select:hover:not(:disabled) {
+  background-color: transparent;
+  border-bottom-color: var(--color-primary);
+}
+
+.contact-underline-scope .contact-form--branded .ui-input:focus-visible,
+.contact-underline-scope .contact-form--branded .ui-select:focus-visible {
+  background-color: transparent;
+  border-bottom-color: var(--color-primary);
+  box-shadow: 0 2px 0 var(--color-primary);
+}
+
+.contact-underline-scope .contact-form--branded .ui-input[aria-invalid="true"],
+.contact-underline-scope .contact-form--branded .ui-select[aria-invalid="true"] {
+  border-bottom-color: var(--color-accent);
+  box-shadow: none;
+}
+
+.contact-underline-scope .contact-form--branded .ui-textarea {
+  border: 1.5px solid #c6d4e5;
+  border-radius: 6px;
+  background-color: #ffffff;
+  min-height: 120px;
+}
+
+.contact-underline-scope .contact-privacy {
+  margin: 20px 0 24px;
+}
+
+.contact-privacy-link {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.contact-underline-scope .contact-submit-row .ui-button {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.85rem;
+  min-height: 48px;
+}
+
+/* Right direct contact column */
+.contact-direct-col {
+  padding-left: 46px;
+  border-left: 3px solid var(--color-primary);
+}
+
+.contact-direct-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.contact-direct-item h3 {
+  margin: 0 0 4px;
+  color: var(--color-primary-dark);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.contact-direct-item a {
+  display: block;
+  width: fit-content;
+  color: var(--color-primary-dark);
+  font-size: 1.22rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.contact-direct-item a:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.contact-direct-item a.contact-direct-secondary {
+  font-size: 1rem;
+  color: var(--color-text);
+  margin-top: 2px;
+}
+
+.contact-direct-item a.contact-direct-email {
+  font-size: 1.08rem;
+  overflow-wrap: anywhere;
+}
+
+.contact-direct-item p {
+  margin: 0;
+  color: var(--color-primary-dark);
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+.contact-direct-followup {
+  margin-top: 32px;
+  padding: 24px 26px;
+  background: #ffffff;
+  border: 1px solid #dfe8f3;
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.contact-direct-followup h3 {
+  margin: 0 0 12px;
+  color: var(--color-primary);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.contact-direct-followup ol {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--color-text);
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+
+.contact-direct-followup li {
+  margin-bottom: 6px;
+}
+
+.contact-direct-followup strong {
+  color: var(--color-primary-dark);
+}
+
+.contact-direct-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #edf2f8;
+}
+
+.contact-followup-link {
+  color: var(--color-primary);
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+@media (max-width: 960px) {
+  .contact-figma-split {
+    grid-template-columns: 1fr;
+    gap: 44px;
+  }
+
+  .contact-direct-col {
+    padding-left: 0;
+    padding-top: 36px;
+    border-left: none;
+    border-top: 3px solid var(--color-primary);
+  }
+}
+
+@media (max-width: 560px) {
+  .contact-direct-item a {
+    font-size: 1.06rem;
+  }
+
+  .contact-direct-item h3 {
+    font-size: 1.1rem;
+  }
+}

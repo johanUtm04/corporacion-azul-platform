@@ -18,11 +18,15 @@ add_action('rest_api_init', function () {
                 ? CAZ_CONTACT_BRIDGE_TOKEN
                 : '';
 
-            $authorization = $request->get_header('authorization') ?? '';
+            $provided = $request->get_header('x-caz-token') ?? '';
 
-            $provided = str_starts_with($authorization, 'Bearer ')
-                ? substr($authorization, 7)
-                : '';
+            if ($provided === '') {
+                $authorization = $request->get_header('authorization') ?? '';
+
+                $provided = str_starts_with($authorization, 'Bearer ')
+                    ? substr($authorization, 7)
+                    : '';
+            }
 
             if (
                 !is_string($expected) ||

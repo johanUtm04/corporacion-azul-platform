@@ -1,6 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router'
 import MobileMenu from './MobileMenu'
+import TopContactBar from './TopContactBar'
+import BrandArrow from '../ui/BrandArrow/BrandArrow'
+import { shouldElevateHeader } from '../../lib/visualPolish'
 
 const navigation = [
   { label: 'Inicio', path: '/' },
@@ -14,10 +17,24 @@ const navigation = [
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    function handleScroll() {
+      setScrolled(shouldElevateHeader(window.scrollY))
+    }
+
+    handleScroll()
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
 
   return (
     <>
-      <header className="site-header">
+      <div className={`site-header-sticky${scrolled ? ' site-header-sticky--scrolled' : ''}`}>
+        <TopContactBar />
+
+        <header className="site-header">
         <NavLink to="/" className="site-logo" aria-label="Corporación Azul - Inicio">
         <img
             src="/images/corporacion-azul-logo.png"
@@ -42,9 +59,16 @@ export default function Header() {
           </ul>
         </nav>
 
-        <NavLink to="/contacto" className="header-cta">
-        Solicitar información
-        <span aria-hidden="true">↗</span>
+        <NavLink
+          to="/contacto"
+          className={({ isActive }) =>
+            `header-cta brand-arrow-host${
+              isActive ? ' header-cta--active' : ''
+            }`
+          }
+        >
+          Contacto
+          <BrandArrow direction="up-right" />
         </NavLink>
 
         <button
@@ -67,7 +91,8 @@ export default function Header() {
             <path d="M4 7h16M4 12h16M4 17h16" />
           </svg>
         </button>
-      </header>
+        </header>
+      </div>
 
       <MobileMenu
         isOpen={menuOpen}

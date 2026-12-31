@@ -1,3 +1,5 @@
+import { getStateDisplayName } from './branchPresentation'
+
 interface BranchFiltersProps {
   states: string[]
   selectedState: string
@@ -26,7 +28,7 @@ export default function BranchFilters({
 
         {states.map((state) => (
           <option key={state} value={state}>
-            {state}
+            {getStateDisplayName(state)}
           </option>
         ))}
       </select>

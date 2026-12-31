@@ -2,10 +2,8 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
-use Tests\TestCase;
 use Illuminate\Support\Facades\Route;
+use Tests\TestCase;
 
 class SecurityHeadersTest extends TestCase
 {
@@ -18,7 +16,7 @@ class SecurityHeadersTest extends TestCase
 
     //     $response->assertStatus(200);
     // }
- 
+
     public function test_successful_api_response_has_security_headers(): void
     {
         $this->getJson('/api/v1/ping')

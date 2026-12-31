@@ -1,42 +1,52 @@
 import { Link } from 'react-router'
+import SectionEyebrow from '../../components/ui/SectionEyebrow/SectionEyebrow'
+import BrandArrow from '../../components/ui/BrandArrow/BrandArrow'
 import './HomeHero.css'
 
 export default function HomeHero() {
   return (
     <section className="home-hero" aria-labelledby="home-hero-title">
-      <div className="home-hero-content">
-        <span className="home-hero-eyebrow">
-          CORPORACIÓN AZUL
-        </span>
+      <img
+        src="/images/hero-single.webp"
+        alt=""
+        aria-hidden="true"
+        className="home-hero-bg-img"
+        width={1600}
+        height={1000}
+        fetchPriority="high"
+        decoding="async"
+      />
 
-        <h1 id="home-hero-title">
-          Materiales para construir
-          <span> lo que sigue.</span>
-        </h1>
+      <div className="home-hero-overlay" aria-hidden="true" />
 
-        <p>
-          Descubre nuestras marcas, explora materiales
-          para tu proyecto y encuentra soluciones
-          para cada etapa de construcción.
-        </p>
+      <div className="home-hero-inner">
+        <div className="home-hero-content">
+          <SectionEyebrow className="home-hero-eyebrow" accent="blue">
+            CORPORACIÓN AZUL
+          </SectionEyebrow>
 
-        <div className="home-hero-actions">
-          <Link to="/productos" className="btn-primary">
-            Explorar productos
-            <span aria-hidden="true">↗</span>
-          </Link>
+          <h1 id="home-hero-title">
+            Materiales para la construcción
+            <span> cerca de ti</span>
+          </h1>
 
-          <Link to="/contacto" className="home-hero-secondary">
-            Solicitar información
-            <span aria-hidden="true">→</span>
-          </Link>
+          <p>
+            Descubre nuestras marcas, explora materiales para tu proyecto y
+            encuentra soluciones para cada etapa de construcción.
+          </p>
+
+          <div className="home-hero-actions">
+            <Link to="/productos" className="home-hero-primary-btn brand-arrow-host">
+              Explorar productos
+              <BrandArrow direction="up-right" />
+            </Link>
+
+            <Link to="/contacto" className="home-hero-secondary-btn brand-arrow-host">
+              Solicitar información
+              <BrandArrow direction="right" />
+            </Link>
+          </div>
         </div>
-      </div>
-
-      <div className="home-hero-visual" aria-hidden="true">
-        <div className="home-hero-shape home-hero-shape-one" />
-        <div className="home-hero-shape home-hero-shape-two" />
-        <div className="home-hero-shape home-hero-shape-three" />
       </div>
     </section>
   )

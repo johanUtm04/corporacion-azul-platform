@@ -37,6 +37,8 @@ return [
 
     'wordpress' => [
         'base_url' => env('WORDPRESS_BASE_URL'),
+        'basic_auth_username' => env('WORDPRESS_BASIC_AUTH_USERNAME'),
+        'basic_auth_password' => env('WORDPRESS_BASIC_AUTH_PASSWORD'),
     ],
 
     'wordpress_contact' => [

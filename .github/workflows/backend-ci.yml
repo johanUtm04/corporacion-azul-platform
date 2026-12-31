@@ -1,0 +1,158 @@
+name: Backend CI
+
+on:
+  pull_request:
+    branches: [main, staging]
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Git ref or commit SHA to check out'
+        required: false
+        type: string
+        default: ''
+  workflow_dispatch:
+
+# Least-privilege token permissions for CI jobs.
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-ci:
+    name: Backend CI (PHP 8.3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: backend
+
+    # Test environment is database-independent (Phase 5 architecture) and uses
+    # array/sync drivers so no external services are required on the runner.
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: none
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+
+      - name: Set up PHP 8.3 and Composer 2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, curl, zip, dom, fileinfo
+          coverage: none
+          tools: composer:2
+
+      - name: Cache Composer packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/composer
+          key: ${{ runner.os }}-composer-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-composer-
+
+      - name: Validate composer.json and lock file
+        run: composer validate --no-check-publish
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+        env:
+          COMPOSER_PROCESS_TIMEOUT: '600'
+
+      - name: Prepare isolated .env for tests
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+
+      - name: Audit PHP dependencies (blocking)
+        run: composer audit
+
+      - name: Check code style with Laravel Pint (blocking)
+        run: vendor/bin/pint --test
+
+      - name: Run Laravel test suite (blocking)
+        run: php artisan test --log-junit="${RUNNER_TEMP}/backend-junit.xml"
+
+      - name: Lint deployment PHP scripts
+        working-directory: ${{ github.workspace }}
+        run: |
+          php -l scripts/deploy/plesk_runner.php
+          php -l scripts/tests/test_plesk_runner.php
+
+      - name: Test release builder and FTPS uploader scripts
+        working-directory: ${{ github.workspace }}
+        run: python3 scripts/tests/test_deploy_scripts.py
+
+      - name: Test server Plesk deploy runner end-to-end in sandbox
+        working-directory: ${{ github.workspace }}
+        run: |
+          COMPOSER_PHAR="$(command -v composer)" php -d opcache.enable_cli=0 scripts/tests/test_plesk_runner.php
+
+      - name: Upload PHPUnit JUnit report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-test-results
+          path: ${{ runner.temp }}/backend-junit.xml
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Summarize Backend CI run
+        if: success()
+        run: |
+          PHP_FULL="$(php -r 'echo PHP_VERSION;')"
+          {
+            echo "### Backend CI summary"
+            echo ""
+            echo "| Check | Result |"
+            echo "|---|---|"
+            echo "| Commit | \`$(git rev-parse HEAD)\` |"
+            echo "| PHP runtime | ${PHP_FULL} |"
+            echo "| Composer validate | Passed |"
+            echo "| Composer install (lock file) | Passed |"
+            echo "| composer audit | 0 blocking advisories |"
+            echo "| Laravel Pint (\`--test\`) | Passed |"
+            echo "| Artisan tests | Passed (JUnit artifact attached) |"
+            echo "| Deployment script unit tests | Passed |"
+            echo "| Plesk runner sandbox integration test | Passed |"
+            echo "| WordPress plugin PHP lint | See \`wordpress-plugins-lint\` job |"
+            echo ""
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+  wordpress-plugins-lint:
+    name: WordPress Plugins PHP Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: Lint custom WordPress plugin PHP files
+        run: |
+          mapfile -t files < <(find wordpress/plugins -type f -name '*.php' | sort)
+          echo "Found ${#files[@]} PHP plugin files"
+          test "${#files[@]}" -gt 0
+          for file in "${files[@]}"; do
+            php -l "$file"
+          done

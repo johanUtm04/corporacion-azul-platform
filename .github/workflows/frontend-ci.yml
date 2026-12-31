@@ -1,0 +1,102 @@
+name: Frontend CI
+
+on:
+  pull_request:
+    branches: [main, staging]
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Git ref or commit SHA to check out'
+        required: false
+        type: string
+        default: ''
+      api_base_url:
+        description: 'VITE_API_BASE_URL used for the production bundle build'
+        required: false
+        type: string
+        default: 'https://api.johanlopezrey1.helioho.st'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend-ci:
+    name: Frontend CI (Node 22)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    env:
+      VITE_API_BASE_URL: ${{ inputs.api_base_url || 'https://api.johanlopezrey1.helioho.st' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+
+      - name: Set up Node.js 22.23.4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.23.4'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies with npm ci
+        run: npm ci --no-audit --no-fund
+
+      - name: Audit npm dependencies (blocking)
+        run: npm audit --audit-level=low
+
+      - name: Run frontend unit tests (blocking)
+        run: npm test
+
+      - name: Run ESLint (blocking)
+        run: npm run lint
+
+      - name: Build production bundle (blocking)
+        run: npm run build
+
+      - name: Verify production build output
+        run: |
+          test -f dist/index.html
+          test -d dist/assets
+          asset_count="$(find dist/assets -type f | wc -l)"
+          echo "Built asset files: ${asset_count}"
+          test "${asset_count}" -gt 0
+
+      - name: Upload production bundle for CD
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Summarize Frontend CI run
+        if: success()
+        run: |
+          {
+            echo "### Frontend CI summary"
+            echo ""
+            echo "| Check | Result |"
+            echo "|---|---|"
+            echo "| Commit | \`$(git rev-parse HEAD)\` |"
+            echo "| Node.js | \`$(node -v)\` |"
+            echo "| npm ci | Passed (clean lock-file install) |"
+            echo "| npm audit | 0 reported vulnerabilities |"
+            echo "| npm test | Passed |"
+            echo "| ESLint | Passed |"
+            echo "| Vite production build | Passed (artifact \`frontend-dist\`) |"
+            echo "| VITE_API_BASE_URL | \`${VITE_API_BASE_URL}\` |"
+            echo ""
+          } >> "${GITHUB_STEP_SUMMARY}"

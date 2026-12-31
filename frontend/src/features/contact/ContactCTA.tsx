@@ -1,4 +1,6 @@
 import { Link } from 'react-router'
+import SectionEyebrow from '../../components/ui/SectionEyebrow/SectionEyebrow'
+import BrandArrow from '../../components/ui/BrandArrow/BrandArrow'
 import './ContactCTA.css'
 
 export default function ContactCTA() {
@@ -7,10 +9,23 @@ export default function ContactCTA() {
       className="contact-cta"
       aria-labelledby="contact-cta-title"
     >
+      <img
+        src="/images/contact-cta-bg.webp"
+        alt=""
+        aria-hidden="true"
+        className="contact-cta-bg-img"
+        width={1100}
+        height={550}
+        loading="lazy"
+        decoding="async"
+      />
+
+      <div className="contact-cta-overlay" aria-hidden="true" />
+
       <div className="contact-cta-content">
-        <span className="contact-cta-eyebrow">
+        <SectionEyebrow className="contact-cta-eyebrow">
           ESTAMOS PARA AYUDARTE
-        </span>
+        </SectionEyebrow>
 
         <h2 id="contact-cta-title">
           Tu próximo proyecto
@@ -24,21 +39,17 @@ export default function ContactCTA() {
         </p>
 
         <div className="contact-cta-actions">
-          <Link to="/contacto" className="contact-cta-primary">
+          <Link to="/contacto" className="contact-cta-primary brand-arrow-host">
             Solicitar información
-            <span aria-hidden="true">↗</span>
+            <BrandArrow direction="up-right" />
           </Link>
 
-          <Link to="/sucursales" className="contact-cta-secondary">
+          <Link to="/sucursales" className="contact-cta-secondary brand-arrow-host">
             Encontrar sucursal
-            <span aria-hidden="true">→</span>
+            <BrandArrow direction="right" />
           </Link>
         </div>
       </div>
-
-      <span className="contact-cta-decoration" aria-hidden="true">
-        CA
-      </span>
     </section>
   )
 }

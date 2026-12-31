@@ -16,7 +16,7 @@ class SecurityHeaders
     public function handle(Request $request, Closure $next): Response
     {
         // Continue processing the HTTP request.
-        $response  = $next($request);
+        $response = $next($request);
 
         // Prevent MIME type sniffing.
         $response->headers->set(

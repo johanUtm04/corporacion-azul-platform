@@ -1,0 +1,78 @@
+/* Blueprint-style chevron line art for inner page header empty right space (desktop only) */
+
+.products-catalog-page,
+.brands-catalog-page,
+.branches-locator-page,
+.about-catalog-page,
+.success-stories-catalog-page,
+.contact-catalog-page {
+  position: relative;
+  isolation: isolate;
+}
+
+.header-blueprint {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  z-index: -1;
+  width: min(360px, 29vw);
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+.header-blueprint svg {
+  display: block;
+}
+
+.blueprint-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+}
+
+.blueprint-ticks {
+  opacity: 1;
+}
+
+.header-blueprint.is-armed:not(.is-visible) .blueprint-line {
+  stroke-dashoffset: 100;
+}
+
+.header-blueprint.is-armed:not(.is-visible) .blueprint-ticks {
+  opacity: 0;
+}
+
+.header-blueprint.is-armed.is-visible .blueprint-line {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 2.2s cubic-bezier(0.45, 0, 0.55, 1);
+  transition-delay: var(--line-delay, 0ms);
+}
+
+.header-blueprint.is-armed.is-visible .blueprint-ticks {
+  opacity: 1;
+  transition: opacity 0.9s ease 1.2s;
+}
+
+@media (max-width: 1179px) {
+  .header-blueprint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blueprint-line,
+  .header-blueprint.is-armed:not(.is-visible) .blueprint-line,
+  .header-blueprint.is-armed.is-visible .blueprint-line {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+
+  .blueprint-ticks,
+  .header-blueprint.is-armed:not(.is-visible) .blueprint-ticks {
+    opacity: 1;
+    transition: none;
+  }
+}
